@@ -32,6 +32,7 @@ Network: **testnet only**. Mainnet disabled.
 | POST | `/commitments/{id}/refresh` | Re-read Fiber invoice into state |
 | POST | `/commitments/{id}/reconcile` | Lost-ack safe reconcile; no second payment |
 | POST | `/observations` | Ingest signed probe observation |
+| GET | `/commitments/{id}/observations` | List stored signed observations (no private keys) |
 | POST | `/commitments/{id}/evaluate` | Deterministic availability-v1 verdict |
 | POST | `/commitments/{id}/settle` | Release preimage iff BREACHED + deadline OK |
 | POST | `/commitments/{id}/cancel` | Cancel iff HEALTHY; verify capacity restore |

@@ -345,6 +345,14 @@ async def _load_observations(session: AsyncSession, commitment_id: str) -> list[
     ]
 
 
+async def list_observations(session: AsyncSession, commitment_id: str) -> list[ObservationIn]:
+    """Public read of stored observations (signatures/pubkeys only — no private keys)."""
+    row = await session.get(CommitmentRow, commitment_id)
+    if not row:
+        raise FiberError("commitment not found")
+    return await _load_observations(session, commitment_id)
+
+
 async def evaluate_commitment(session: AsyncSession, commitment_id: str) -> VerdictOut:
     row = await session.get(CommitmentRow, commitment_id)
     if not row:

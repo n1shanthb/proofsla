@@ -1,0 +1,71 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --canvas: #f5f4fc;
+  --surface: #ffffff;
+  --ink: #17143b;
+  --muted: #625f83;
+  --border: #e3dff4;
+  --primary: #7138e8;
+  --primary-dark: #5323c9;
+  --primary-soft: #ede7ff;
+  --sidebar: #211d59;
+  --success: #087b45;
+  --success-bg: #ddf8e8;
+  --warning: #936010;
+  --warning-bg: #fff0cf;
+  --danger: #b52f4a;
+  --danger-bg: #fde7ec;
+  --gradient: linear-gradient(110deg, #9638e9, #6028e8);
+  --hero: linear-gradient(120deg, #f7f4ff, #e8e4ff, #f0f4ff);
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  color: var(--ink);
+  background: var(--canvas);
+  font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+:focus-visible {
+  outline: 2px solid #a78bfa;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.psla-gradient {
+  background: var(--gradient);
+}
+
+.psla-hero {
+  background: var(--hero);
+}
+
+.psla-sidebar {
+  background-color: var(--sidebar);
+  background-image: url("/brand/background.svg");
+  background-size: cover;
+  background-position: center;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}

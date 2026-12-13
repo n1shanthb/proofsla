@@ -16,12 +16,14 @@ from .commitments import (
     get_commitment,
     ingest_observation,
     list_commitments,
+    list_observations,
     reconcile_commitment,
     refresh_fiber_status,
 )
 from .config import get_settings
 from .db import SessionLocal, init_db
 from .fiber_client import FiberError, assert_testnet_only, buyer_fiber, vendor_fiber
+from .demo_helpers import RunProbesRequest, run_probes
 from .models import CommitmentCreate, CommitmentOut, ObservationIn, ReconcileOut, VerdictOut
 
 
@@ -151,6 +153,14 @@ async def api_obs(body: ObservationIn, session: AsyncSession = Depends(get_sessi
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
+@app.get("/commitments/{commitment_id}/observations", response_model=list[ObservationIn])
+async def api_list_observations(commitment_id: str, session: AsyncSession = Depends(get_session)):
+    try:
+        return await list_observations(session, commitment_id)
+    except FiberError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
 @app.post("/commitments/{commitment_id}/evaluate", response_model=VerdictOut)
 async def api_eval(commitment_id: str, session: AsyncSession = Depends(get_session)):
     try:
@@ -171,5 +181,13 @@ async def api_settle(commitment_id: str, session: AsyncSession = Depends(get_ses
 async def api_cancel(commitment_id: str, session: AsyncSession = Depends(get_session)):
     try:
         return await cancel_healthy(session, commitment_id)
+    except FiberError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/demo/run-probes")
+async def api_run_probes(body: RunProbesRequest, session: AsyncSession = Depends(get_session)):
+    try:
+        return await run_probes(session, body.commitment_id, body.mode)
     except FiberError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
