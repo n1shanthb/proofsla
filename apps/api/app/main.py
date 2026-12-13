@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from .commitments import (
+    activate_coverage,
     authorize_settlement,
     cancel_healthy,
     create_commitment,
@@ -15,11 +16,13 @@ from .commitments import (
     get_commitment,
     ingest_observation,
     list_commitments,
+    reconcile_commitment,
     refresh_fiber_status,
 )
+from .config import get_settings
 from .db import SessionLocal, init_db
 from .fiber_client import FiberError, assert_testnet_only, buyer_fiber, vendor_fiber
-from .models import CommitmentCreate, CommitmentOut, ObservationIn, VerdictOut
+from .models import CommitmentCreate, CommitmentOut, ObservationIn, ReconcileOut, VerdictOut
 
 
 @asynccontextmanager
@@ -28,7 +31,12 @@ async def lifespan(_app: FastAPI):
     yield
 
 
-app = FastAPI(title="ProofSLA API", version="0.1.0", lifespan=lifespan)
+app = FastAPI(
+    title="ProofSLA API",
+    version="0.2.0",
+    description="Enterprise commercial trust commitments settled via Fiber hold invoices (CKB testnet only).",
+    lifespan=lifespan,
+)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://127.0.0.1:3000", "http://localhost:3000"],
@@ -45,7 +53,13 @@ async def get_session():
 
 @app.get("/health")
 async def health():
-    return {"ok": True, "network": "testnet", "mainnet_enabled": False}
+    s = get_settings()
+    return {
+        "ok": True,
+        "network": s.proofsla_network,
+        "mainnet_enabled": s.proofsla_mainnet_enabled,
+        "fiber_chain": s.fiber_chain,
+    }
 
 
 @app.get("/fiber/status")
@@ -54,8 +68,22 @@ async def fiber_status():
         assert_testnet_only()
         v = await vendor_fiber().node_info()
         b = await buyer_fiber().node_info()
+        vch = await vendor_fiber().list_channels()
         return {
-            "vendor": {"version": v.get("version"), "pubkey": v.get("pubkey"), "channels": v.get("channel_count")},
+            "vendor": {
+                "version": v.get("version"),
+                "pubkey": v.get("pubkey"),
+                "channels": v.get("channel_count"),
+                "local_balances": [
+                    {
+                        "channel_id": c.get("channel_id"),
+                        "local_balance": c.get("local_balance"),
+                        "offered_tlc_balance": c.get("offered_tlc_balance"),
+                        "state": c.get("state"),
+                    }
+                    for c in vch
+                ],
+            },
             "buyer": {"version": b.get("version"), "pubkey": b.get("pubkey"), "channels": b.get("channel_count")},
         }
     except Exception as exc:
@@ -91,10 +119,26 @@ async def api_fund(commitment_id: str, session: AsyncSession = Depends(get_sessi
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
+@app.post("/commitments/{commitment_id}/activate", response_model=CommitmentOut)
+async def api_activate(commitment_id: str, session: AsyncSession = Depends(get_session)):
+    try:
+        return await activate_coverage(session, commitment_id)
+    except FiberError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
 @app.post("/commitments/{commitment_id}/refresh", response_model=CommitmentOut)
 async def api_refresh(commitment_id: str, session: AsyncSession = Depends(get_session)):
     try:
         return await refresh_fiber_status(session, commitment_id)
+    except FiberError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/commitments/{commitment_id}/reconcile", response_model=ReconcileOut)
+async def api_reconcile(commitment_id: str, session: AsyncSession = Depends(get_session)):
+    try:
+        return await reconcile_commitment(session, commitment_id)
     except FiberError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 

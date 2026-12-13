@@ -1,14 +1,16 @@
 from __future__ import annotations
 
+import asyncio
 import uuid
 from datetime import datetime, timezone
+from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from .config import get_settings
 from .crypto_util import PreimageStore, generate_preimage, observation_message, verify_ed25519
-from .db import CommitmentRow, ObservationRow
+from .db import CommitmentRow, EventRow, ObservationRow
 from .fiber_client import FiberError, assert_testnet_only, buyer_fiber, vendor_fiber
 from .models import (
     CommercialStatus,
@@ -17,6 +19,7 @@ from .models import (
     EvidenceVerdict,
     FiberPaymentStatus,
     ObservationIn,
+    ReconcileOut,
     VerdictOut,
 )
 from .policy import evaluate_availability_v1
@@ -24,6 +27,20 @@ from .policy import evaluate_availability_v1
 
 def _now() -> datetime:
     return datetime.now(timezone.utc)
+
+
+def _aware(dt: datetime) -> datetime:
+    if dt.tzinfo is None:
+        return dt.replace(tzinfo=timezone.utc)
+    return dt
+
+
+def _iso(dt: datetime) -> str:
+    return _aware(dt).isoformat()
+
+
+async def _event(session: AsyncSession, commitment_id: str, kind: str, detail: dict[str, Any]) -> None:
+    session.add(EventRow(commitment_id=commitment_id, kind=kind, detail=detail, created_at=_now()))
 
 
 def _row_to_out(row: CommitmentRow) -> CommitmentOut:
@@ -40,7 +57,8 @@ def _row_to_out(row: CommitmentRow) -> CommitmentOut:
         asset=row.asset,
         network=row.network,
         policy_version=row.policy_version,
-        expected_probe_ids=list(row.expected_probe_ids),
+        expected_probe_ids=list(row.expected_probe_ids or []),
+        expected_probe_pubkeys=dict(row.expected_probe_pubkeys or {}),
         invoice_hash=row.invoice_hash,
         invoice_address=row.invoice_address,
         commercial_status=CommercialStatus(row.commercial_status),
@@ -48,15 +66,28 @@ def _row_to_out(row: CommitmentRow) -> CommitmentOut:
         fiber_status=FiberPaymentStatus(row.fiber_status),
         funding_tx_ref=row.funding_tx_ref,
         channel_id=row.channel_id,
+        settlement_attempted=row.settlement_attempted or 0,
         created_at=row.created_at,
         updated_at=row.updated_at,
     )
+
+
+def _map_fiber(status: str | None) -> FiberPaymentStatus:
+    return {
+        "Open": FiberPaymentStatus.OPEN,
+        "Received": FiberPaymentStatus.RECEIVED,
+        "Paid": FiberPaymentStatus.PAID,
+        "Cancelled": FiberPaymentStatus.CANCELLED,
+        "Expired": FiberPaymentStatus.EXPIRED,
+    }.get(status or "", FiberPaymentStatus.NONE)
 
 
 async def create_commitment(session: AsyncSession, body: CommitmentCreate) -> CommitmentOut:
     assert_testnet_only()
     if body.network != "testnet":
         raise FiberError("Only testnet commitments are allowed")
+    if get_settings().proofsla_mainnet_enabled:
+        raise FiberError("Mainnet disabled")
     now = _now()
     row = CommitmentRow(
         id=str(uuid.uuid4()),
@@ -72,14 +103,17 @@ async def create_commitment(session: AsyncSession, body: CommitmentCreate) -> Co
         network=body.network,
         policy_version=body.policy_version,
         expected_probe_ids=body.expected_probe_ids,
+        expected_probe_pubkeys=body.expected_probe_pubkeys or {},
         commercial_status=CommercialStatus.DRAFT.value,
         evidence_verdict=EvidenceVerdict.UNKNOWN.value,
         fiber_status=FiberPaymentStatus.NONE.value,
         settlement_attempted=0,
+        settlement_lock=0,
         created_at=now,
         updated_at=now,
     )
     session.add(row)
+    await _event(session, row.id, "created", {"rebate": row.rebate_amount_shannons})
     await session.commit()
     await session.refresh(row)
     return _row_to_out(row)
@@ -96,23 +130,51 @@ async def list_commitments(session: AsyncSession) -> list[CommitmentOut]:
 
 
 async def fund_commitment(session: AsyncSession, commitment_id: str) -> CommitmentOut:
-    """Create hold invoice on buyer, send from vendor, require Received before FUNDED."""
+    """Create hold + send payment. FUNDED only after independent Received readback."""
     assert_testnet_only()
     row = await session.get(CommitmentRow, commitment_id)
     if not row:
         raise FiberError("commitment not found")
+
+    # Idempotent: already funded/active/settled based on prior Received/Paid
     if row.fiber_status in (FiberPaymentStatus.RECEIVED.value, FiberPaymentStatus.PAID.value):
+        if row.invoice_hash:
+            got = await buyer_fiber().get_invoice(row.invoice_hash)
+            if got.get("status") in ("Received", "Paid"):
+                return _row_to_out(row)
+        raise FiberError("local state claims funded but invoice readback disagrees")
+
+    if row.invoice_hash:
+        # Resume: invoice exists — reconcile rather than creating a new payment
+        got = await buyer_fiber().get_invoice(row.invoice_hash)
+        status = got.get("status")
+        row.fiber_status = _map_fiber(status).value
+        if status == "Received":
+            row.commercial_status = CommercialStatus.FUNDED.value
+        elif status == "Open":
+            # Payment may still be in flight — do not create a second payment
+            row.commercial_status = CommercialStatus.UNRESOLVED.value
+            await _event(session, row.id, "fund_unresolved_open", {"invoice_status": status})
+            await session.commit()
+            raise FiberError("invoice Open; waiting for Received — no second payment created")
+        row.updated_at = _now()
+        await session.commit()
+        await session.refresh(row)
         return _row_to_out(row)
 
-    preimage, payment_hash = generate_preimage()
-    store = PreimageStore(get_settings().verifier_preimage_store)
-    store.save(commitment_id, preimage)
+    channels = await vendor_fiber().list_channels()
+    ready = [c for c in channels if c.get("state", {}).get("state_name") == "ChannelReady"]
+    if not ready:
+        raise FiberError("insufficient liquidity / no ChannelReady channel")
+    local = int(ready[0].get("local_balance", "0x0"), 16)
+    if local < row.rebate_amount_shannons:
+        raise FiberError("insufficient channel capacity for rebate")
 
-    amount_hex = hex(row.rebate_amount_shannons)
-    buyer = buyer_fiber()
-    vendor = vendor_fiber()
-    inv = await buyer.new_hold_invoice(
-        amount_hex=amount_hex,
+    preimage, payment_hash = generate_preimage()
+    PreimageStore(get_settings().verifier_preimage_store).save(commitment_id, preimage)
+
+    inv = await buyer_fiber().new_hold_invoice(
+        amount_hex=hex(row.rebate_amount_shannons),
         payment_hash=payment_hash,
         description=f"ProofSLA commitment {commitment_id}",
     )
@@ -120,37 +182,64 @@ async def fund_commitment(session: AsyncSession, commitment_id: str) -> Commitme
     row.invoice_hash = payment_hash
     row.invoice_address = invoice_address
     row.fiber_status = FiberPaymentStatus.OPEN.value
+    # Open is NOT funded
+    row.commercial_status = CommercialStatus.DRAFT.value
     row.updated_at = _now()
+    await _event(session, row.id, "invoice_open", {"payment_hash": payment_hash})
     await session.commit()
 
-    # Open is NOT funded
-    await vendor.send_payment(invoice_address)
+    open_check = await buyer_fiber().get_invoice(payment_hash)
+    if open_check.get("status") != "Open":
+        raise FiberError(f"expected Open after new_invoice, got {open_check.get('status')}")
 
-    # Poll Received
+    await vendor_fiber().send_payment(invoice_address)
+    await _event(session, row.id, "send_payment_submitted", {"payment_hash": payment_hash})
+    await session.commit()
+
     status = "Open"
+    got = {}
     for _ in range(60):
-        got = await buyer.get_invoice(payment_hash)
+        got = await buyer_fiber().get_invoice(payment_hash)
         status = got.get("status")
         if status == "Received":
             break
-        import asyncio
-
         await asyncio.sleep(1)
 
+    # Independent readback required — never trust send_payment alone
     if status != "Received":
-        row.fiber_status = FiberPaymentStatus.OPEN.value
-        row.commercial_status = CommercialStatus.DRAFT.value
+        row.fiber_status = _map_fiber(status).value
+        row.commercial_status = CommercialStatus.UNRESOLVED.value
         row.updated_at = _now()
+        await _event(session, row.id, "fund_not_received", {"invoice_status": status})
         await session.commit()
-        raise FiberError(f"Funding not Received (status={status}); commitment not marked funded")
+        raise FiberError(f"Funding not Received (status={status}); not marking FUNDED")
 
-    channels = await vendor.list_channels()
-    ready = next((c for c in channels if c.get("state", {}).get("state_name") == "ChannelReady"), None)
+    channels = await vendor_fiber().list_channels()
+    ch = next((c for c in channels if c.get("state", {}).get("state_name") == "ChannelReady"), ready[0])
     row.fiber_status = FiberPaymentStatus.RECEIVED.value
     row.commercial_status = CommercialStatus.FUNDED.value
-    row.channel_id = ready.get("channel_id") if ready else row.channel_id
-    row.funding_tx_ref = ready.get("channel_outpoint") if ready else row.funding_tx_ref
+    row.channel_id = ch.get("channel_id")
+    row.funding_tx_ref = ch.get("channel_outpoint")
     row.updated_at = _now()
+    await _event(session, row.id, "funded_received", {"payment_hash": payment_hash})
+    await session.commit()
+    await session.refresh(row)
+    return _row_to_out(row)
+
+
+async def activate_coverage(session: AsyncSession, commitment_id: str) -> CommitmentOut:
+    row = await session.get(CommitmentRow, commitment_id)
+    if not row:
+        raise FiberError("commitment not found")
+    if not row.invoice_hash:
+        raise FiberError("unfunded commitment")
+    got = await buyer_fiber().get_invoice(row.invoice_hash)
+    if got.get("status") != "Received":
+        raise FiberError(f"activate requires Fiber Received; got {got.get('status')}")
+    row.fiber_status = FiberPaymentStatus.RECEIVED.value
+    row.commercial_status = CommercialStatus.ACTIVE.value
+    row.updated_at = _now()
+    await _event(session, row.id, "coverage_activated", {})
     await session.commit()
     await session.refresh(row)
     return _row_to_out(row)
@@ -161,23 +250,21 @@ async def refresh_fiber_status(session: AsyncSession, commitment_id: str) -> Com
     if not row or not row.invoice_hash:
         raise FiberError("commitment/invoice missing")
     got = await buyer_fiber().get_invoice(row.invoice_hash)
-    status = got.get("status")
-    mapping = {
-        "Open": FiberPaymentStatus.OPEN,
-        "Received": FiberPaymentStatus.RECEIVED,
-        "Paid": FiberPaymentStatus.PAID,
-        "Cancelled": FiberPaymentStatus.CANCELLED,
-        "Expired": FiberPaymentStatus.EXPIRED,
-    }
-    fiber = mapping.get(status, FiberPaymentStatus.NONE)
+    fiber = _map_fiber(got.get("status"))
     row.fiber_status = fiber.value
-    # Never mark FUNDED on Open alone
-    if fiber == FiberPaymentStatus.RECEIVED and row.commercial_status == CommercialStatus.DRAFT.value:
+    if fiber == FiberPaymentStatus.RECEIVED and row.commercial_status in (
+        CommercialStatus.DRAFT.value,
+        CommercialStatus.UNRESOLVED.value,
+    ):
         row.commercial_status = CommercialStatus.FUNDED.value
     if fiber == FiberPaymentStatus.PAID:
         row.commercial_status = CommercialStatus.SETTLED.value
-    if fiber == FiberPaymentStatus.CANCELLED:
+    if fiber == FiberPaymentStatus.CANCELLED and row.commercial_status != CommercialStatus.SETTLED.value:
         row.commercial_status = CommercialStatus.CANCELLED.value
+    # Never mark FUNDED/PAID from Open
+    if fiber == FiberPaymentStatus.OPEN:
+        if row.commercial_status in (CommercialStatus.FUNDED.value, CommercialStatus.ACTIVE.value):
+            row.commercial_status = CommercialStatus.UNRESOLVED.value
     row.updated_at = _now()
     await session.commit()
     await session.refresh(row)
@@ -192,12 +279,23 @@ async def ingest_observation(session: AsyncSession, obs: ObservationIn) -> dict:
     if existing:
         return {"status": "duplicate", "observation_id": obs.observation_id}
 
+    if obs.probe_id not in (row.expected_probe_ids or []):
+        raise FiberError("unexpected probe identity")
+
+    expected_keys = row.expected_probe_pubkeys or {}
+    if expected_keys:
+        want = expected_keys.get(obs.probe_id, "").lower().removeprefix("0x")
+        got = obs.public_key_hex.lower().removeprefix("0x")
+        if want and want != got:
+            raise FiberError("probe public key mismatch")
+
+    raw = obs.observed_at_raw or _iso(obs.observed_at)
     msg = observation_message(
         {
             "probe_id": obs.probe_id,
             "commitment_id": obs.commitment_id,
             "endpoint_id": obs.endpoint_id,
-            "observed_at": obs.observed_at.isoformat(),
+            "observed_at": raw,
             "response_status": obs.response_status,
             "latency_ms": obs.latency_ms,
             "observation_id": obs.observation_id,
@@ -213,6 +311,7 @@ async def ingest_observation(session: AsyncSession, obs: ObservationIn) -> dict:
             probe_id=obs.probe_id,
             endpoint_id=obs.endpoint_id,
             observed_at=obs.observed_at,
+            observed_at_raw=raw,
             response_status=obs.response_status,
             latency_ms=obs.latency_ms,
             signature_hex=obs.signature_hex,
@@ -235,6 +334,7 @@ async def _load_observations(session: AsyncSession, commitment_id: str) -> list[
             commitment_id=r.commitment_id,
             endpoint_id=r.endpoint_id,
             observed_at=r.observed_at,
+            observed_at_raw=r.observed_at_raw,
             response_status=r.response_status,
             latency_ms=r.latency_ms,
             observation_id=r.observation_id,
@@ -260,45 +360,116 @@ async def evaluate_commitment(session: AsyncSession, commitment_id: str) -> Verd
     )
     row.evidence_verdict = verdict.verdict.value
     row.updated_at = _now()
+    await _event(session, row.id, "evaluated", {"verdict": verdict.verdict.value, "reasons": verdict.reasons})
     await session.commit()
     return verdict
 
 
+async def reconcile_commitment(session: AsyncSession, commitment_id: str) -> ReconcileOut:
+    """Lost-ack safe: inspect original invoice/payment only; never create a second payment."""
+    row = await session.get(CommitmentRow, commitment_id)
+    if not row:
+        raise FiberError("commitment not found")
+    invoice_status = None
+    payment_status = None
+    detail: dict[str, Any] = {"second_payment_created": False}
+    if row.invoice_hash:
+        got = await buyer_fiber().get_invoice(row.invoice_hash)
+        invoice_status = got.get("status")
+        row.fiber_status = _map_fiber(invoice_status).value
+        detail["invoice"] = {"status": invoice_status, "payment_hash": row.invoice_hash}
+        try:
+            pay = await vendor_fiber().get_payment(row.invoice_hash)
+            payment_status = pay.get("status")
+            # Never persist preimage
+            detail["payment"] = {"status": payment_status, "payment_hash": row.invoice_hash}
+        except FiberError as exc:
+            detail["payment_error"] = str(exc)
+
+        if invoice_status == "Paid":
+            row.commercial_status = CommercialStatus.SETTLED.value
+        elif invoice_status == "Cancelled":
+            row.commercial_status = CommercialStatus.CANCELLED.value
+        elif invoice_status == "Received":
+            if row.commercial_status == CommercialStatus.DRAFT.value:
+                row.commercial_status = CommercialStatus.FUNDED.value
+        elif invoice_status == "Open":
+            row.commercial_status = CommercialStatus.UNRESOLVED.value
+    row.updated_at = _now()
+    await _event(session, row.id, "reconciled", detail)
+    await session.commit()
+    await session.refresh(row)
+    return ReconcileOut(
+        commitment_id=row.id,
+        commercial_status=CommercialStatus(row.commercial_status),
+        evidence_verdict=EvidenceVerdict(row.evidence_verdict),
+        fiber_status=FiberPaymentStatus(row.fiber_status),
+        invoice_status=invoice_status,
+        payment_status=payment_status,
+        second_payment_created=False,
+        detail=detail,
+    )
+
+
 async def authorize_settlement(session: AsyncSession, commitment_id: str) -> dict:
-    """Release preimage to buyer settle only on BREACHED within decision deadline. Idempotent."""
+    """Release preimage only on BREACHED within decision deadline. App-level idempotent."""
     assert_testnet_only()
     row = await session.get(CommitmentRow, commitment_id)
     if not row:
         raise FiberError("commitment not found")
     now = _now()
-    if now > row.decision_deadline:
+    if now > _aware(row.decision_deadline):
         row.commercial_status = CommercialStatus.EXPIRED.value
         row.updated_at = now
         await session.commit()
         raise FiberError("decision deadline expired")
 
-    # Refresh fiber first
-    await refresh_fiber_status(session, commitment_id)
-    await session.refresh(row)
+    if not row.invoice_hash:
+        raise FiberError("unfunded commitment")
 
-    if row.fiber_status == FiberPaymentStatus.PAID.value:
-        return {"status": "already_paid", "fiber_status": row.fiber_status}
+    # Always reconcile Fiber first
+    got = await buyer_fiber().get_invoice(row.invoice_hash)
+    invoice_status = got.get("status")
+    row.fiber_status = _map_fiber(invoice_status).value
 
-    if row.fiber_status != FiberPaymentStatus.RECEIVED.value:
-        raise FiberError(f"settlement requires Received hold; got {row.fiber_status}")
+    if invoice_status == "Paid":
+        row.commercial_status = CommercialStatus.SETTLED.value
+        row.updated_at = _now()
+        await _event(session, row.id, "settle_already_paid", {"source": "fiber_readback"})
+        await session.commit()
+        return {
+            "status": "already_paid",
+            "fiber_status": row.fiber_status,
+            "idempotency": "fiber_readback",
+            "second_payment_created": False,
+        }
+
+    if invoice_status != "Received":
+        row.commercial_status = CommercialStatus.UNRESOLVED.value
+        row.updated_at = _now()
+        await session.commit()
+        raise FiberError(f"settlement requires Received hold; got {invoice_status}")
+
+    # Application-level lock against concurrent settle
+    if row.settlement_lock:
+        recon = await reconcile_commitment(session, commitment_id)
+        return {
+            "status": "reconcile_concurrent",
+            "fiber_status": recon.fiber_status.value,
+            "invoice_status": recon.invoice_status,
+            "idempotency": "application_lock",
+            "second_payment_created": False,
+        }
 
     verdict = await evaluate_commitment(session, commitment_id)
     await session.refresh(row)
     if verdict.verdict != EvidenceVerdict.BREACHED:
-        raise FiberError(f"settlement not authorized; verdict={verdict.verdict}")
+        raise FiberError(f"settlement not authorized; verdict={verdict.verdict.value}")
 
-    if row.settlement_attempted:
-        # Reconcile instead of creating a new payment
-        got = await buyer_fiber().get_invoice(row.invoice_hash)
-        return {"status": "reconcile", "invoice_status": got.get("status"), "duplicate_prevented": True}
-
-    row.settlement_attempted = 1
+    row.settlement_lock = 1
+    row.settlement_attempted = (row.settlement_attempted or 0) + 1
     row.updated_at = _now()
+    await _event(session, row.id, "settle_attempt", {"attempt": row.settlement_attempted})
     await session.commit()
 
     store = PreimageStore(get_settings().verifier_preimage_store)
@@ -309,21 +480,51 @@ async def authorize_settlement(session: AsyncSession, commitment_id: str) -> dic
     try:
         await buyer_fiber().settle_invoice(row.invoice_hash, preimage)
     except FiberError as exc:
-        # Lost-ack / already paid path
-        got = await buyer_fiber().get_invoice(row.invoice_hash)
-        if got.get("status") == "Paid":
+        # Lost acknowledgement / protocol duplicate — reconcile original hash only
+        got2 = await buyer_fiber().get_invoice(row.invoice_hash)
+        if got2.get("status") == "Paid":
             row.fiber_status = FiberPaymentStatus.PAID.value
             row.commercial_status = CommercialStatus.SETTLED.value
             row.updated_at = _now()
+            await _event(
+                session,
+                row.id,
+                "settle_reconciled_after_error",
+                {"error": str(exc), "protocol": "duplicate_or_lost_ack"},
+            )
             await session.commit()
-            return {"status": "reconciled_paid", "detail": str(exc)}
-        raise
+            return {
+                "status": "reconciled_paid",
+                "detail": str(exc),
+                "idempotency": "protocol_or_lost_ack",
+                "second_payment_created": False,
+            }
+        row.commercial_status = CommercialStatus.UNRESOLVED.value
+        row.settlement_lock = 0
+        row.updated_at = _now()
+        await session.commit()
+        raise FiberError(f"settle uncertain; left UNRESOLVED: {exc}") from exc
+
+    # Confirm Paid via independent readback
+    got3 = await buyer_fiber().get_invoice(row.invoice_hash)
+    if got3.get("status") != "Paid":
+        row.commercial_status = CommercialStatus.UNRESOLVED.value
+        row.fiber_status = _map_fiber(got3.get("status")).value
+        row.updated_at = _now()
+        await session.commit()
+        raise FiberError(f"settle RPC returned but invoice readback is {got3.get('status')}")
 
     row.fiber_status = FiberPaymentStatus.PAID.value
     row.commercial_status = CommercialStatus.SETTLED.value
     row.updated_at = _now()
+    await _event(session, row.id, "settled_paid", {"payment_hash": row.invoice_hash})
     await session.commit()
-    return {"status": "paid", "payment_hash": row.invoice_hash}
+    return {
+        "status": "paid",
+        "payment_hash": row.invoice_hash,
+        "idempotency": "fresh_settle",
+        "second_payment_created": False,
+    }
 
 
 async def cancel_healthy(session: AsyncSession, commitment_id: str) -> dict:
@@ -331,28 +532,52 @@ async def cancel_healthy(session: AsyncSession, commitment_id: str) -> dict:
     row = await session.get(CommitmentRow, commitment_id)
     if not row:
         raise FiberError("commitment not found")
+    if not row.invoice_hash:
+        raise FiberError("unfunded commitment")
+
     verdict = await evaluate_commitment(session, commitment_id)
     if verdict.verdict == EvidenceVerdict.BREACHED:
         raise FiberError("cannot cancel; evidence BREACHED")
-    if row.fiber_status not in (FiberPaymentStatus.OPEN.value, FiberPaymentStatus.RECEIVED.value):
-        raise FiberError(f"cannot cancel fiber status {row.fiber_status}")
+    if verdict.verdict == EvidenceVerdict.UNKNOWN:
+        # Spec: unresolved remains unresolved — do not cancel on UNKNOWN by default
+        raise FiberError("cannot cancel; evidence UNKNOWN (leave unresolved)")
+
+    got = await buyer_fiber().get_invoice(row.invoice_hash)
+    if got.get("status") not in ("Open", "Received"):
+        raise FiberError(f"cannot cancel fiber status {got.get('status')}")
 
     before = await vendor_fiber().list_channels()
     before_ch = next((c for c in before if c.get("channel_id") == row.channel_id), before[0] if before else {})
     await buyer_fiber().cancel_invoice(row.invoice_hash)
-    import asyncio
-
     await asyncio.sleep(2)
     after = await vendor_fiber().list_channels()
     after_ch = next((c for c in after if c.get("channel_id") == row.channel_id), after[0] if after else {})
+
+    confirm = await buyer_fiber().get_invoice(row.invoice_hash)
+    if confirm.get("status") != "Cancelled":
+        row.commercial_status = CommercialStatus.UNRESOLVED.value
+        row.fiber_status = _map_fiber(confirm.get("status")).value
+        row.updated_at = _now()
+        await session.commit()
+        raise FiberError(f"cancel requested but invoice is {confirm.get('status')}")
+
     row.fiber_status = FiberPaymentStatus.CANCELLED.value
     row.commercial_status = CommercialStatus.CANCELLED.value
     row.updated_at = _now()
-    await session.commit()
-    return {
+    before_offered = int(before_ch.get("offered_tlc_balance") or "0x0", 16)
+    after_offered = int(after_ch.get("offered_tlc_balance") or "0x0", 16)
+    result = {
         "status": "cancelled",
         "before_offered_tlc": before_ch.get("offered_tlc_balance"),
         "after_offered_tlc": after_ch.get("offered_tlc_balance"),
         "before_local": before_ch.get("local_balance"),
         "after_local": after_ch.get("local_balance"),
+        # Restored if this cancel cleared offered TLC (may still have other holds)
+        "capacity_restored": after_offered < before_offered or (
+            before_offered > 0 and after_offered == 0
+        ),
+        "offered_cleared_shannons": before_offered - after_offered,
     }
+    await _event(session, row.id, "cancelled", result)
+    await session.commit()
+    return result

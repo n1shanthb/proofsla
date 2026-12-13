@@ -1,0 +1,32 @@
+{
+  "id": "18f70b49-f2b6-4cca-bcbd-f985497cb6b1",
+  "vendor_id": "vendor-demo",
+  "buyer_id": "buyer-demo",
+  "covered_endpoint": "http://127.0.0.1:8100/health",
+  "covered_service": "proofsla-demo",
+  "coverage_start": "2026-12-13T14:25:16.234649",
+  "coverage_end": "2026-12-13T16:30:16.234649",
+  "decision_deadline": "2026-12-13T17:30:16.234649",
+  "rebate_amount_shannons": 100000000,
+  "asset": "CKB",
+  "network": "testnet",
+  "policy_version": "availability-v1",
+  "expected_probe_ids": [
+    "probe-a",
+    "probe-b"
+  ],
+  "expected_probe_pubkeys": {
+    "probe-a": "40dfbb25a3b0bec118d904d17f697916f8267d424bf86ef44160c2c7d9e93d7e",
+    "probe-b": "27a0a131ccc8e8f2f3655ae49bb5fe19aeb031c4900cfec4876443f0c2bdbfd8"
+  },
+  "invoice_hash": null,
+  "invoice_address": null,
+  "commercial_status": "DRAFT",
+  "evidence_verdict": "UNKNOWN",
+  "fiber_status": "NONE",
+  "funding_tx_ref": null,
+  "channel_id": null,
+  "settlement_attempted": 0,
+  "created_at": "2026-12-13T14:30:16.610907",
+  "updated_at": "2026-12-13T14:30:16.610907"
+}

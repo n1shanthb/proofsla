@@ -1,0 +1,14 @@
+﻿{
+    "jsonrpc":  "2.0",
+    "id":  1,
+    "result":  {
+                   "payment_hash":  "0x4be65a4ea868f967db6c086a3fdb373915126ed30f632c02fd70bd70a89ac854",
+                   "payment_preimage":  null,
+                   "status":  "Created",
+                   "created_at":  "0x1a26fcb3532",
+                   "last_updated_at":  "0x1a26fcb3532",
+                   "failed_error":  null,
+                   "fee":  "0x0",
+                   "custom_records":  null
+               }
+}

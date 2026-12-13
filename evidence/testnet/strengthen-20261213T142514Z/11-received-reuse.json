@@ -1,0 +1,34 @@
+﻿{
+    "jsonrpc":  "2.0",
+    "id":  1,
+    "result":  {
+                   "invoice_address":  "fibt1000000001p654d226qhzgfw0pnm6vk27j7lgd77ngf80pyfqcxplthqvkqmg024phc2xsff7wmzvyh85f3sjkpqevhk72lqwldh5qyr87k8ym3d3zprrsa97rt4qenp5feznl2ztm63qfq7gvrh5075d2jawu8xutmendm3x35xw2dc6gs8q5eg0pp33pxrwf0m006v7mg4tedwgpmaeq0vy0h8nu2y67wx5tlap4pcva3enjh22hjpc0st2llrfyr0r5g3628je3uxk2f6qm0mgfu9w4z9ppua4c698mhg8n6puy68mujrtgwf70lxlm5kpqyr4vtzj0s5pctulqnvheqzs7cpmdpmul204l572vw8pkpgju4ueqcsqr6wuat",
+                   "invoice":  {
+                                   "currency":  "Fibt",
+                                   "amount":  "0x5f5e100",
+                                   "signature":  "1b0f1b08091c050e15020501011c1d15181a05071b170807131a011c041a071b1c12030b080e091e0f1f061f1b141601000403150c0b02120f101401180b1c1f00130c17190002101e18011b0d011b1c1f0a0f151f141e0a0c0e0701160108121c151c1900181000",
+                                   "data":  {
+                                                "timestamp":  "0x1a26fcb352e",
+                                                "payment_hash":  "0x4be65a4ea868f967db6c086a3fdb373915126ed30f632c02fd70bd70a89ac854",
+                                                "attrs":  [
+                                                              {
+                                                                  "description":  "ProofSLA strengthen reuse settle"
+                                                              },
+                                                              {
+                                                                  "expiry_time":  "0xe10"
+                                                              },
+                                                              {
+                                                                  "final_htlc_minimum_expiry_delta":  "0x927c00"
+                                                              },
+                                                              {
+                                                                  "hash_algorithm":  "sha256"
+                                                              },
+                                                              {
+                                                                  "payee_public_key":  "037ead909ac9442f776bc168107bce92c3d8c99ee088c20eb1a82402103388a1df"
+                                                              }
+                                                          ]
+                                            }
+                               },
+                   "status":  "Received"
+               }
+}

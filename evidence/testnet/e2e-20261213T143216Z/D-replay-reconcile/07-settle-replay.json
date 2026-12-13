@@ -1,0 +1,6 @@
+{
+  "status": "already_paid",
+  "fiber_status": "PAID",
+  "idempotency": "fiber_readback",
+  "second_payment_created": false
+}

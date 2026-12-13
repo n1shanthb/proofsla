@@ -1,0 +1,13 @@
+{
+  "commitment_id": "77270e75-84b8-4c3b-9be4-30fb20623c2c",
+  "verdict": "HEALTHY",
+  "reasons": [
+    "probes_report_healthy"
+  ],
+  "observation_ids": [
+    "30269bd0-5434-4fc8-9f8c-c0ec99da92f0",
+    "15bc6089-1c85-4677-9f53-9f774436bd6c",
+    "7893bdde-dfb2-4c80-9fb1-15c053bf187e",
+    "0d7acdc1-d74f-461d-b76e-a952082120ac"
+  ]
+}

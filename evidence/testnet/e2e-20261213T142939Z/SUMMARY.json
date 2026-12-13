@@ -1,0 +1,12 @@
+{
+  "results": {
+    "A": "FAIL:POST /commitments/f6aa0598-6e79-463c-85ac-48a4554f0fef/settle -> 500 Internal Server Error",
+    "B": "FAIL",
+    "C": "PASS",
+    "D": "FAIL:POST /commitments/39892554-482e-43ac-b2a1-e6d58f8dfa20/settle -> 500 Internal Server Error"
+  },
+  "evidence": "E:\\proofcla\\evidence\\testnet\\e2e-20261213T142939Z",
+  "network": "public-ckb-testnet",
+  "runtime": "fiber-v0.10.1",
+  "note": "Real Fiber settlement; unit tests are separate under tests/unit"
+}

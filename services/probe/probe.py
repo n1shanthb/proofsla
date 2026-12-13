@@ -71,17 +71,23 @@ def main() -> None:
         except Exception:
             status = 599
         latency_ms = int((time.time() - t0) * 1000)
+        observed_at = datetime.now(timezone.utc).isoformat()
         obs = {
             "probe_id": args.probe_id,
             "commitment_id": args.commitment_id,
             "endpoint_id": args.endpoint,
-            "observed_at": datetime.now(timezone.utc).isoformat(),
+            "observed_at": observed_at,
             "response_status": status,
             "latency_ms": latency_ms,
             "observation_id": str(uuid.uuid4()),
         }
         sig = sk.sign(canonical(obs)).signature.hex()
-        body = {**obs, "signature_hex": sig, "public_key_hex": vk_hex}
+        body = {
+            **obs,
+            "observed_at_raw": observed_at,
+            "signature_hex": sig,
+            "public_key_hex": vk_hex,
+        }
         resp = httpx.post(f"{args.api}/observations", json=body, timeout=10.0)
         print(i, status, latency_ms, resp.status_code, resp.text)
         time.sleep(args.interval)

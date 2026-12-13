@@ -1,0 +1,931 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ProofSLA API",
+    "description": "Enterprise commercial trust commitments settled via Fiber hold invoices (CKB testnet only).",
+    "version": "0.2.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Health",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/fiber/status": {
+      "get": {
+        "summary": "Fiber Status",
+        "operationId": "fiber_status_fiber_status_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/commitments": {
+      "get": {
+        "summary": "Api List",
+        "operationId": "api_list_commitments_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CommitmentOut"
+                  },
+                  "type": "array",
+                  "title": "Response Api List Commitments Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Api Create",
+        "operationId": "api_create_commitments_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CommitmentCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommitmentOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/commitments/{commitment_id}": {
+      "get": {
+        "summary": "Api Get",
+        "operationId": "api_get_commitments__commitment_id__get",
+        "parameters": [
+          {
+            "name": "commitment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Commitment Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommitmentOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/commitments/{commitment_id}/fund": {
+      "post": {
+        "summary": "Api Fund",
+        "operationId": "api_fund_commitments__commitment_id__fund_post",
+        "parameters": [
+          {
+            "name": "commitment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Commitment Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommitmentOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/commitments/{commitment_id}/activate": {
+      "post": {
+        "summary": "Api Activate",
+        "operationId": "api_activate_commitments__commitment_id__activate_post",
+        "parameters": [
+          {
+            "name": "commitment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Commitment Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommitmentOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/commitments/{commitment_id}/refresh": {
+      "post": {
+        "summary": "Api Refresh",
+        "operationId": "api_refresh_commitments__commitment_id__refresh_post",
+        "parameters": [
+          {
+            "name": "commitment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Commitment Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommitmentOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/commitments/{commitment_id}/reconcile": {
+      "post": {
+        "summary": "Api Reconcile",
+        "operationId": "api_reconcile_commitments__commitment_id__reconcile_post",
+        "parameters": [
+          {
+            "name": "commitment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Commitment Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReconcileOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/observations": {
+      "post": {
+        "summary": "Api Obs",
+        "operationId": "api_obs_observations_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ObservationIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/commitments/{commitment_id}/evaluate": {
+      "post": {
+        "summary": "Api Eval",
+        "operationId": "api_eval_commitments__commitment_id__evaluate_post",
+        "parameters": [
+          {
+            "name": "commitment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Commitment Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerdictOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/commitments/{commitment_id}/settle": {
+      "post": {
+        "summary": "Api Settle",
+        "operationId": "api_settle_commitments__commitment_id__settle_post",
+        "parameters": [
+          {
+            "name": "commitment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Commitment Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/commitments/{commitment_id}/cancel": {
+      "post": {
+        "summary": "Api Cancel",
+        "operationId": "api_cancel_commitments__commitment_id__cancel_post",
+        "parameters": [
+          {
+            "name": "commitment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Commitment Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CommercialStatus": {
+        "type": "string",
+        "enum": [
+          "DRAFT",
+          "FUNDED",
+          "ACTIVE",
+          "SETTLED",
+          "CANCELLED",
+          "EXPIRED",
+          "UNRESOLVED"
+        ],
+        "title": "CommercialStatus"
+      },
+      "CommitmentCreate": {
+        "properties": {
+          "vendor_id": {
+            "type": "string",
+            "title": "Vendor Id"
+          },
+          "buyer_id": {
+            "type": "string",
+            "title": "Buyer Id"
+          },
+          "covered_endpoint": {
+            "type": "string",
+            "title": "Covered Endpoint"
+          },
+          "covered_service": {
+            "type": "string",
+            "title": "Covered Service"
+          },
+          "coverage_start": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Coverage Start"
+          },
+          "coverage_end": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Coverage End"
+          },
+          "decision_deadline": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Decision Deadline"
+          },
+          "rebate_amount_shannons": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Rebate Amount Shannons"
+          },
+          "asset": {
+            "type": "string",
+            "title": "Asset",
+            "default": "CKB"
+          },
+          "network": {
+            "type": "string",
+            "title": "Network",
+            "default": "testnet"
+          },
+          "policy_version": {
+            "type": "string",
+            "title": "Policy Version",
+            "default": "availability-v1"
+          },
+          "expected_probe_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Expected Probe Ids"
+          },
+          "expected_probe_pubkeys": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Expected Probe Pubkeys"
+          }
+        },
+        "type": "object",
+        "required": [
+          "vendor_id",
+          "buyer_id",
+          "covered_endpoint",
+          "covered_service",
+          "coverage_start",
+          "coverage_end",
+          "decision_deadline",
+          "rebate_amount_shannons",
+          "expected_probe_ids"
+        ],
+        "title": "CommitmentCreate"
+      },
+      "CommitmentOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "vendor_id": {
+            "type": "string",
+            "title": "Vendor Id"
+          },
+          "buyer_id": {
+            "type": "string",
+            "title": "Buyer Id"
+          },
+          "covered_endpoint": {
+            "type": "string",
+            "title": "Covered Endpoint"
+          },
+          "covered_service": {
+            "type": "string",
+            "title": "Covered Service"
+          },
+          "coverage_start": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Coverage Start"
+          },
+          "coverage_end": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Coverage End"
+          },
+          "decision_deadline": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Decision Deadline"
+          },
+          "rebate_amount_shannons": {
+            "type": "integer",
+            "title": "Rebate Amount Shannons"
+          },
+          "asset": {
+            "type": "string",
+            "title": "Asset"
+          },
+          "network": {
+            "type": "string",
+            "title": "Network"
+          },
+          "policy_version": {
+            "type": "string",
+            "title": "Policy Version"
+          },
+          "expected_probe_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Expected Probe Ids"
+          },
+          "expected_probe_pubkeys": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Expected Probe Pubkeys"
+          },
+          "invoice_hash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Invoice Hash"
+          },
+          "invoice_address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Invoice Address"
+          },
+          "commercial_status": {
+            "$ref": "#/components/schemas/CommercialStatus"
+          },
+          "evidence_verdict": {
+            "$ref": "#/components/schemas/EvidenceVerdict"
+          },
+          "fiber_status": {
+            "$ref": "#/components/schemas/FiberPaymentStatus"
+          },
+          "funding_tx_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Funding Tx Ref"
+          },
+          "channel_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Channel Id"
+          },
+          "settlement_attempted": {
+            "type": "integer",
+            "title": "Settlement Attempted",
+            "default": 0
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "vendor_id",
+          "buyer_id",
+          "covered_endpoint",
+          "covered_service",
+          "coverage_start",
+          "coverage_end",
+          "decision_deadline",
+          "rebate_amount_shannons",
+          "asset",
+          "network",
+          "policy_version",
+          "expected_probe_ids",
+          "commercial_status",
+          "evidence_verdict",
+          "fiber_status",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "CommitmentOut"
+      },
+      "EvidenceVerdict": {
+        "type": "string",
+        "enum": [
+          "HEALTHY",
+          "BREACHED",
+          "UNKNOWN"
+        ],
+        "title": "EvidenceVerdict"
+      },
+      "FiberPaymentStatus": {
+        "type": "string",
+        "enum": [
+          "NONE",
+          "OPEN",
+          "RECEIVED",
+          "PAID",
+          "CANCELLED",
+          "EXPIRED"
+        ],
+        "title": "FiberPaymentStatus"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "ObservationIn": {
+        "properties": {
+          "probe_id": {
+            "type": "string",
+            "title": "Probe Id"
+          },
+          "commitment_id": {
+            "type": "string",
+            "title": "Commitment Id"
+          },
+          "endpoint_id": {
+            "type": "string",
+            "title": "Endpoint Id"
+          },
+          "observed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Observed At"
+          },
+          "response_status": {
+            "type": "integer",
+            "title": "Response Status"
+          },
+          "latency_ms": {
+            "type": "integer",
+            "title": "Latency Ms"
+          },
+          "observation_id": {
+            "type": "string",
+            "title": "Observation Id"
+          },
+          "signature_hex": {
+            "type": "string",
+            "title": "Signature Hex"
+          },
+          "public_key_hex": {
+            "type": "string",
+            "title": "Public Key Hex"
+          },
+          "observed_at_raw": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observed At Raw"
+          }
+        },
+        "type": "object",
+        "required": [
+          "probe_id",
+          "commitment_id",
+          "endpoint_id",
+          "observed_at",
+          "response_status",
+          "latency_ms",
+          "observation_id",
+          "signature_hex",
+          "public_key_hex"
+        ],
+        "title": "ObservationIn"
+      },
+      "ReconcileOut": {
+        "properties": {
+          "commitment_id": {
+            "type": "string",
+            "title": "Commitment Id"
+          },
+          "commercial_status": {
+            "$ref": "#/components/schemas/CommercialStatus"
+          },
+          "evidence_verdict": {
+            "$ref": "#/components/schemas/EvidenceVerdict"
+          },
+          "fiber_status": {
+            "$ref": "#/components/schemas/FiberPaymentStatus"
+          },
+          "invoice_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Invoice Status"
+          },
+          "payment_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payment Status"
+          },
+          "second_payment_created": {
+            "type": "boolean",
+            "title": "Second Payment Created",
+            "default": false
+          },
+          "detail": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "commitment_id",
+          "commercial_status",
+          "evidence_verdict",
+          "fiber_status"
+        ],
+        "title": "ReconcileOut"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "VerdictOut": {
+        "properties": {
+          "commitment_id": {
+            "type": "string",
+            "title": "Commitment Id"
+          },
+          "verdict": {
+            "$ref": "#/components/schemas/EvidenceVerdict"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons"
+          },
+          "observation_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Observation Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "commitment_id",
+          "verdict",
+          "reasons",
+          "observation_ids"
+        ],
+        "title": "VerdictOut"
+      }
+    }
+  }
+}

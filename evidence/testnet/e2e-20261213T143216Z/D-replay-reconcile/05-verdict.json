@@ -1,0 +1,13 @@
+{
+  "commitment_id": "8b885bc9-cc96-4d29-81ae-e3b4483f4536",
+  "verdict": "BREACHED",
+  "reasons": [
+    "all_probes_breach_threshold"
+  ],
+  "observation_ids": [
+    "78d8fe0b-3ad5-4399-b7ec-1ad163094a92",
+    "3fed49d8-930a-42f0-8412-968c029b1907",
+    "3ac66b4d-0859-47da-8c9f-6c5c21082c7e",
+    "b77491c2-ac1d-47ac-983f-86f5798d2001"
+  ]
+}

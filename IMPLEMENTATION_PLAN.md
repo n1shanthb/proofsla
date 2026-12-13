@@ -36,12 +36,15 @@ Notes:
 - `FIBER_AUTO_ACCEPT_CHANNEL_CKB_FUNDING_AMOUNT=0` disables auto-accept; use ≥100 CKB (shannons).
 - Prefer Windows `infra/fiber/winbin` + `scripts/setup/start-windows-nodes.ps1` on this host.
 
-## Day 2 — Correctness engine
+## Day 2 — Correctness engine — PASSED
 
-- FastAPI + SQLite commitment state machine (three state dimensions).
-- Demo endpoint with healthy / outage / disagreement / delay / missing modes.
-- Two Ed25519 probe processes + deterministic policy evaluator.
-- Verifier-owned preimages; scoped settlement adapter; restart-safe reconciliation.
+- FastAPI + SQLite commitment lifecycle wired to live Windows Fiber nodes.
+- Three state dimensions kept separate; FUNDED/PAID only after invoice readback.
+- Dual Ed25519 probes + availability-v1 (HEALTHY/BREACHED/UNKNOWN).
+- Capacity reuse after cancel proven; lost-ack reconcile without second payment.
+- E2E A–D all PASS on public testnet (`scripts/demo/run_e2e.py`).
+- Frontend prep: `docs/api.md`, `docs/openapi.json`, `docs/state-transitions.md`, `docs/frontend-integration.md`.
+- Unit tests: `tests/unit` (10 passed). Mainnet remains disabled.
 
 ## Day 3 — Product
 

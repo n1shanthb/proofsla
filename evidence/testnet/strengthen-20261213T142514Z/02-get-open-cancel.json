@@ -1,0 +1,34 @@
+﻿{
+    "jsonrpc":  "2.0",
+    "id":  1,
+    "result":  {
+                   "invoice_address":  "fibt1000000001peucv7vf6h6gfw0pmm6vk87aarvvwe2zzmx97d5ae7dykvlhhrrzf42zp0e9t458vunee6p4e2k26xwlwg5n6qcmpsn8hqdmlkjwmcakfdndf2tk3wvme4x7sq45flq4l3y8jmdvvshxyfv7mcutp9qy3tfq627w4yplcjnx774v6x4pv38rgn7v0ynfc6ehsk2g3xrvxl9cjvvllny5ft28s68p26us6ma6wgzvnp9fmgujqqjf27fzxdv9plmwxqksqy9hn4hctz06me7qx7ymrv66xg3c88v898pc3qqxvgk2654rzx9m45wcvccn8jhtcxu84ztfs4aw4rkwhpq7jhkjxz6d60gtddp8uq8gq408tny",
+                   "invoice":  {
+                                   "currency":  "Fibt",
+                                   "amount":  "0x5f5e100",
+                                   "signature":  "040517131517180b020f1a1b191e00061e041b030c1a1a0608111807070c0705070118110000060c08160a1a1415030206051b15140e180c1818130712170b18061c0715020b0910151d0e1503160e1701001e1217161206021a0d1a0f080b0d0d01071c00070800",
+                                   "data":  {
+                                                "timestamp":  "0x1a26fcb2917",
+                                                "payment_hash":  "0x6400adf15b40339ab5f46baaade7c3ebcabb0481eec262b2a3dee85bfcd622c2",
+                                                "attrs":  [
+                                                              {
+                                                                  "description":  "ProofSLA strengthen cancel"
+                                                              },
+                                                              {
+                                                                  "expiry_time":  "0xe10"
+                                                              },
+                                                              {
+                                                                  "final_htlc_minimum_expiry_delta":  "0x927c00"
+                                                              },
+                                                              {
+                                                                  "hash_algorithm":  "sha256"
+                                                              },
+                                                              {
+                                                                  "payee_public_key":  "037ead909ac9442f776bc168107bce92c3d8c99ee088c20eb1a82402103388a1df"
+                                                              }
+                                                          ]
+                                            }
+                               },
+                   "status":  "Open"
+               }
+}

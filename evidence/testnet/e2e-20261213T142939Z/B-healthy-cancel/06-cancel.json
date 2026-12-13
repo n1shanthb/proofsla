@@ -1,0 +1,8 @@
+{
+  "status": "cancelled",
+  "before_offered_tlc": "0xbebc200",
+  "after_offered_tlc": "0x5f5e100",
+  "before_local": "0x94443ce00",
+  "after_local": "0x94443ce00",
+  "capacity_restored": false
+}

@@ -1,0 +1,7 @@
+﻿{
+    "second_send_payment_invoked":  false,
+    "rule":  "Never create a second payment for the same commitment/invoice_hash",
+    "reconcile_payment_status":  "Success",
+    "reconcile_invoice_status":  "Paid",
+    "original_payment_hash":  "0x4be65a4ea868f967db6c086a3fdb373915126ed30f632c02fd70bd70a89ac854"
+}
