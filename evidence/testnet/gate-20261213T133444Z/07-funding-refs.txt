@@ -1,0 +1,4 @@
+channel_id=0x750e35d92dfc1a1ef2720fa71a299a50b9e4919ebe20b51c98ef340aa9f48544
+channel_outpoint=0x34d8f088bc0b5e29b4a441655ac9102baae9a3bb2ddac5e70631c4014d9ddbbc00000000
+local_balance=0x9502f9000
+is_one_way=True

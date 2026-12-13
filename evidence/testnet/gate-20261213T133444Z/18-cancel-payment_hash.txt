@@ -1,0 +1,1 @@
+cancel_payment_hash=0xef4a8ed3b75becabc256d50766c58d30fd7013f6538d3fed979f2fe9aacc017e

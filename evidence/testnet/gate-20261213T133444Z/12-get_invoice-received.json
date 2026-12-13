@@ -1,0 +1,34 @@
+﻿{
+    "jsonrpc":  "2.0",
+    "id":  1,
+    "result":  {
+                   "invoice_address":  "fibt1000000001peccuuv3eh7gfw0pmm6vkvce9spy7ak9308qhdsmurzulqw8dfrnx0pgvp8es23tfwarnjw7j4qn3amjrzlwpxqkm57cl2c2lv9v09cwruakrpt6dqwh6g87htqxxxksf9pk9xrddzw95lgq3hrtwc0dc4nm3s7sd8ts9afylpdq55lewuexrxx7g3yuq5hzh3c8uf7w37khn0pfryckp0c9p53eqy7scnx8g3cmu5yuc2cu4f4z73eeq4yycdvzwywyqjrhczynfzndys3wwdak4vfg7jee6ugvhrrfhsfkfdu3cxkxnpt8petge7gt0zdg3pec78mc6pmff9wkrljeuawpd4pu0pe37d974kdqprelwr9",
+                   "invoice":  {
+                                   "currency":  "Fibt",
+                                   "amount":  "0x5f5e100",
+                                   "signature":  "120317180204130902130d0410110e0e0d1d16150c09081e1219191a1c080c1703030917100916090d1c111806160613010b0701190b08191e080b0f020d08110119181e071b181a011b0909050e16031f12191c1d0e010d15011c0f0119111e0d051e15160d0001",
+                                   "data":  {
+                                                "timestamp":  "0x1a26f9ddf3c",
+                                                "payment_hash":  "0x5cbb5281b045d1d130ccb5541287b2dd47afb05159bbfffada5dddb3ac1bd5d2",
+                                                "attrs":  [
+                                                              {
+                                                                  "description":  "ProofSLA gate hold settle"
+                                                              },
+                                                              {
+                                                                  "expiry_time":  "0xe10"
+                                                              },
+                                                              {
+                                                                  "final_htlc_minimum_expiry_delta":  "0x927c00"
+                                                              },
+                                                              {
+                                                                  "hash_algorithm":  "sha256"
+                                                              },
+                                                              {
+                                                                  "payee_public_key":  "037ead909ac9442f776bc168107bce92c3d8c99ee088c20eb1a82402103388a1df"
+                                                              }
+                                                          ]
+                                            }
+                               },
+                   "status":  "Received"
+               }
+}

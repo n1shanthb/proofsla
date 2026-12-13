@@ -1,0 +1,131 @@
+from __future__ import annotations
+
+from contextlib import asynccontextmanager
+
+from fastapi import Depends, FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from .commitments import (
+    authorize_settlement,
+    cancel_healthy,
+    create_commitment,
+    evaluate_commitment,
+    fund_commitment,
+    get_commitment,
+    ingest_observation,
+    list_commitments,
+    refresh_fiber_status,
+)
+from .db import SessionLocal, init_db
+from .fiber_client import FiberError, assert_testnet_only, buyer_fiber, vendor_fiber
+from .models import CommitmentCreate, CommitmentOut, ObservationIn, VerdictOut
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    await init_db()
+    yield
+
+
+app = FastAPI(title="ProofSLA API", version="0.1.0", lifespan=lifespan)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://127.0.0.1:3000", "http://localhost:3000"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+async def get_session():
+    async with SessionLocal() as session:
+        yield session
+
+
+@app.get("/health")
+async def health():
+    return {"ok": True, "network": "testnet", "mainnet_enabled": False}
+
+
+@app.get("/fiber/status")
+async def fiber_status():
+    try:
+        assert_testnet_only()
+        v = await vendor_fiber().node_info()
+        b = await buyer_fiber().node_info()
+        return {
+            "vendor": {"version": v.get("version"), "pubkey": v.get("pubkey"), "channels": v.get("channel_count")},
+            "buyer": {"version": b.get("version"), "pubkey": b.get("pubkey"), "channels": b.get("channel_count")},
+        }
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+
+@app.post("/commitments", response_model=CommitmentOut)
+async def api_create(body: CommitmentCreate, session: AsyncSession = Depends(get_session)):
+    try:
+        return await create_commitment(session, body)
+    except FiberError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.get("/commitments", response_model=list[CommitmentOut])
+async def api_list(session: AsyncSession = Depends(get_session)):
+    return await list_commitments(session)
+
+
+@app.get("/commitments/{commitment_id}", response_model=CommitmentOut)
+async def api_get(commitment_id: str, session: AsyncSession = Depends(get_session)):
+    out = await get_commitment(session, commitment_id)
+    if not out:
+        raise HTTPException(status_code=404, detail="not found")
+    return out
+
+
+@app.post("/commitments/{commitment_id}/fund", response_model=CommitmentOut)
+async def api_fund(commitment_id: str, session: AsyncSession = Depends(get_session)):
+    try:
+        return await fund_commitment(session, commitment_id)
+    except FiberError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/commitments/{commitment_id}/refresh", response_model=CommitmentOut)
+async def api_refresh(commitment_id: str, session: AsyncSession = Depends(get_session)):
+    try:
+        return await refresh_fiber_status(session, commitment_id)
+    except FiberError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/observations")
+async def api_obs(body: ObservationIn, session: AsyncSession = Depends(get_session)):
+    try:
+        return await ingest_observation(session, body)
+    except FiberError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/commitments/{commitment_id}/evaluate", response_model=VerdictOut)
+async def api_eval(commitment_id: str, session: AsyncSession = Depends(get_session)):
+    try:
+        return await evaluate_commitment(session, commitment_id)
+    except FiberError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/commitments/{commitment_id}/settle")
+async def api_settle(commitment_id: str, session: AsyncSession = Depends(get_session)):
+    try:
+        return await authorize_settlement(session, commitment_id)
+    except FiberError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/commitments/{commitment_id}/cancel")
+async def api_cancel(commitment_id: str, session: AsyncSession = Depends(get_session)):
+    try:
+        return await cancel_healthy(session, commitment_id)
+    except FiberError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc

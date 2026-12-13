@@ -1,0 +1,7 @@
+﻿{
+    "jsonrpc":  "2.0",
+    "id":  1,
+    "result":  {
+                   "temporary_channel_id":  "0x335a234f170feffa9f5683cfc0a0d76e97eeb48500b512a21e6cdb804df3f5c1"
+               }
+}

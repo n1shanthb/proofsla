@@ -1,0 +1,30 @@
+# Optional compose — prefer native FNN binaries under infra/fiber when Docker daemon is unavailable.
+# Image pin: nervos/fiber:0.10.1 (public CKB testnet).
+services:
+  fiber-vendor:
+    image: nervos/fiber:0.10.1
+    profiles: ["fiber-docker"]
+    container_name: proofsla-fiber-vendor
+    environment:
+      FIBER_SECRET_KEY_PASSWORD: ${VENDOR_FIBER_PASSWORD:?set VENDOR_FIBER_PASSWORD}
+      RUST_LOG: info
+    volumes:
+      - ./infra/fiber/vendor:/fiber
+    ports:
+      - "127.0.0.1:8227:8227"
+      - "8228:8228"
+    restart: unless-stopped
+
+  fiber-buyer:
+    image: nervos/fiber:0.10.1
+    profiles: ["fiber-docker"]
+    container_name: proofsla-fiber-buyer
+    environment:
+      FIBER_SECRET_KEY_PASSWORD: ${BUYER_FIBER_PASSWORD:?set BUYER_FIBER_PASSWORD}
+      RUST_LOG: info
+    volumes:
+      - ./infra/fiber/buyer:/fiber
+    ports:
+      - "127.0.0.1:8237:8227"
+      - "8238:8228"
+    restart: unless-stopped
