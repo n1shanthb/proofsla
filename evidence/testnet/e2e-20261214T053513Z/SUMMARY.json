@@ -1,0 +1,9 @@
+{
+  "results": {
+    "A": "FAIL:POST /commitments/0edb14ca-b62e-48a1-b9e0-8b9b28f68410/fund -> 400 {\"detail\":\"{'code': -32000, 'message': 'Send payment error: Failed to build route, Insufficient balance: max outbound liquidity 0 is insufficient, required amount: 100000000'}\"}"
+  },
+  "evidence": "E:\\proofcla\\evidence\\testnet\\e2e-20261214T053513Z",
+  "network": "public-ckb-testnet",
+  "runtime": "fiber-v0.10.1",
+  "note": "Real Fiber settlement; unit tests are separate under tests/unit"
+}

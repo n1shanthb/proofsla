@@ -1,0 +1,86 @@
+{
+  "health": {
+    "ok": true,
+    "network": "testnet",
+    "mainnet_enabled": false,
+    "fiber_chain": "testnet"
+  },
+  "fiber_status_sanitized": {
+    "vendor_version": "0.10.1",
+    "buyer_version": "0.10.1",
+    "vendor_channels": "0x1",
+    "buyer_channels": "0x1",
+    "vendor_offered_tlc_present": true
+  },
+  "overview": {
+    "note": "No /overview API; frontend aggregates from /commitments + /fiber/status",
+    "commitment_count": 6
+  },
+  "commitments_summary": [
+    {
+      "id": "af37fa65-6a11-44ab-be2f-479d376ac48d",
+      "commercial_status": "DRAFT",
+      "evidence_verdict": "UNKNOWN",
+      "fiber_payment_status": null,
+      "funding_status": null,
+      "invoice_hash": "0x3a84897623a748ac"
+    },
+    {
+      "id": "0edb14ca-b62e-48a1-b9e0-8b9b28f68410",
+      "commercial_status": "DRAFT",
+      "evidence_verdict": "UNKNOWN",
+      "fiber_payment_status": null,
+      "funding_status": null,
+      "invoice_hash": "0xb07cb6077580c7a3"
+    },
+    {
+      "id": "8b885bc9-cc96-4d29-81ae-e3b4483f4536",
+      "commercial_status": "SETTLED",
+      "evidence_verdict": "BREACHED",
+      "fiber_payment_status": null,
+      "funding_status": null,
+      "invoice_hash": "0x6ebf10ab3dee4d12"
+    },
+    {
+      "id": "d8cce28f-60b0-4bbd-9596-52066c7f3c31",
+      "commercial_status": "CANCELLED",
+      "evidence_verdict": "UNKNOWN",
+      "fiber_payment_status": null,
+      "funding_status": null,
+      "invoice_hash": "0x9e763b343ae277a7"
+    },
+    {
+      "id": "77270e75-84b8-4c3b-9be4-30fb20623c2c",
+      "commercial_status": "CANCELLED",
+      "evidence_verdict": "HEALTHY",
+      "fiber_payment_status": null,
+      "funding_status": null,
+      "invoice_hash": "0xb2eee6697cf385c1"
+    },
+    {
+      "id": "6fccef38-f2ac-4c6f-b548-307cf78c9960",
+      "commercial_status": "SETTLED",
+      "evidence_verdict": "BREACHED",
+      "fiber_payment_status": null,
+      "funding_status": null,
+      "invoice_hash": "0x011a21fa9adf7143"
+    }
+  ],
+  "evaluate_freeze_check": {
+    "id": "8b885bc9-cc96-4d29-81ae-e3b4483f4536",
+    "before": "BREACHED",
+    "after": "BREACHED",
+    "evaluate_verdict": "BREACHED",
+    "reasons": [
+      "stale:78d8fe0b-3ad5-4399-b7ec-1ad163094a92",
+      "stale:3fed49d8-930a-42f0-8412-968c029b1907",
+      "stale:3ac66b4d-0859-47da-8c9f-6c5c21082c7e",
+      "stale:b77491c2-ac1d-47ac-983f-86f5798d2001",
+      "insufficient_samples:probe-a",
+      "insufficient_samples:probe-b",
+      "historical_frozen:SETTLED",
+      "stored_verdict:BREACHED",
+      "recomputed_verdict:UNKNOWN"
+    ]
+  }
+}

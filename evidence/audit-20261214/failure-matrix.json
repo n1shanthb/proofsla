@@ -1,0 +1,55 @@
+{
+  "results": [
+    {
+      "case": "wrong_commitment_id",
+      "code": 404,
+      "ok": true
+    },
+    {
+      "case": "settle_missing_commitment",
+      "code": 400,
+      "ok": true
+    },
+    {
+      "case": "create_ok",
+      "code": 200,
+      "ok": true
+    },
+    {
+      "case": "settle_without_breach_authorization",
+      "code": 400,
+      "ok": true,
+      "detail": "{'detail': 'unfunded commitment'}"
+    },
+    {
+      "case": "evaluate_missing_observations",
+      "code": 200,
+      "ok": true,
+      "verdict": "UNKNOWN"
+    },
+    {
+      "case": "invalid_signature_rejected",
+      "code": 400,
+      "ok": true,
+      "detail": "{'detail': 'invalid observation signature'}"
+    },
+    {
+      "case": "replay_settle_idempotent",
+      "code": 200,
+      "ok": true,
+      "second_payment_created": false,
+      "first_status": "already_paid"
+    },
+    {
+      "case": "reconcile_settled",
+      "code": 200,
+      "ok": true,
+      "second_payment_created": false
+    },
+    {
+      "case": "fiber_status_reachable",
+      "code": 200,
+      "ok": true
+    }
+  ]
+}

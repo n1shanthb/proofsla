@@ -1,0 +1,6 @@
+{
+  "secret_pattern_hits": 0,
+  "findings": [],
+  "gitignore_has_env": true,
+  "gitignore_mentions_db": true
+}

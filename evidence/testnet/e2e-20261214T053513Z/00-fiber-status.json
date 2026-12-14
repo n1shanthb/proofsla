@@ -1,0 +1,22 @@
+{
+  "vendor": {
+    "version": "0.10.1",
+    "pubkey": "0391c80d5ae7ee2e58789c95c243680e74c8c0b74dc757ef8c543f0fb14a9ba6e4",
+    "channels": "0x1",
+    "local_balances": [
+      {
+        "channel_id": "0x750e35d92dfc1a1ef2720fa71a299a50b9e4919ebe20b51c98ef340aa9f48544",
+        "local_balance": "0x938580c00",
+        "offered_tlc_balance": "0x5f5e100",
+        "state": {
+          "state_name": "ChannelReady"
+        }
+      }
+    ]
+  },
+  "buyer": {
+    "version": "0.10.1",
+    "pubkey": "037ead909ac9442f776bc168107bce92c3d8c99ee088c20eb1a82402103388a1df",
+    "channels": "0x1"
+  }
+}

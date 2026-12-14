@@ -1,0 +1,54 @@
+{
+  "audited_at": "2026-12-14",
+  "network": "public-ckb-testnet",
+  "fiber_version": "0.10.1",
+  "topology": "direct private one-way channel vendor->buyer",
+  "channel_id_vendor": "0x750e35d92dfc1a1ef2720fa71a299a50b9e4919ebe20b51c98ef340aa9f48544",
+  "machine": "Windows 10, Fiber winbin native, FastAPI local, Next.js production start",
+  "warm_vs_cold": "warm nodes; retained channel state with stuck offered TLC",
+  "unit_tests": {"passed": 10, "failed": 0},
+  "samples": {
+    "prior_checkpoint_e2e": {
+      "run": "e2e-20261213T143216Z",
+      "attempts": 4,
+      "successful_funding_attempts": 4,
+      "successful_eligible_payouts": 2,
+      "unauthorized_payouts": 0,
+      "duplicate_payments": 0,
+      "healthy_cancellations": 1,
+      "capacity_reuse": "PASS in strengthen + scenario B artifacts",
+      "scenarios": {"A": "PASS", "B": "PASS", "C": "PASS", "D": "PASS"},
+      "note": "Scripted live Fiber via scripts/demo/run_e2e.py"
+    },
+    "audit_live_reattempt_20261214": {
+      "run": "e2e-20261214T053513Z",
+      "attempts": 1,
+      "successful_funding_attempts": 0,
+      "failed_attempts": 1,
+      "scenarios": {"A": "FAIL:insufficient outbound liquidity"},
+      "browser_live_scenarios": "NOT COMPLETED",
+      "blocker": "offered_tlc_balance=100000000; Fiber max outbound liquidity 0"
+    },
+    "audit_api_failure_matrix": {
+      "file": "evidence/audit-20261214/failure-matrix.json",
+      "cases": 9,
+      "passed": 9,
+      "unauthorized_payouts": 0,
+      "duplicate_payments": 0
+    },
+    "liquidity_precheck_after_fix": {
+      "result": "fund refused before invoice create when offered_tlc>0",
+      "message": "insufficient outbound liquidity: existing offered_tlc 100000000 blocks new sends..."
+    }
+  },
+  "latency_ms": {
+    "note": "No timed live settlement series collected this audit (0 successful funds). Do not invent p50/p95.",
+    "evidence_evaluation": "local unit/policy only"
+  },
+  "limitations": [
+    "Fresh audit live success n=0",
+    "Direct-channel topology only",
+    "Do not extrapolate Fiber network-wide throughput or reliability",
+    "Browser end-to-end live A-D not re-proven on 2026-12-14"
+  ]
+}
