@@ -12,7 +12,7 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: "ProofSLA — Performance promises, backed by money",
   description:
-    "Enterprise commercial trust infrastructure. Funded Fiber hold invoices on CKB testnet with independently verified breach settlement.",
+    "Enterprise commercial trust infrastructure. Upfront funded Fiber hold invoices on CKB testnet with evidence-gated breach settlement.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

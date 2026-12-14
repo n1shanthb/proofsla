@@ -39,8 +39,20 @@ Safe pattern:
 
 Do not commit `.env`, node keystores, preimages, or raw unsanitized RPC dumps containing secrets. Audit artifacts under `evidence/` must remain sanitized (no preimage hex).
 
+## Evidence and dispute limitations
+
+- **Demo probes** are separately keyed processes under the demo operator — not buyer-operated or neutral commercial monitors.
+- **Missing / conflicting / stale evidence → `UNKNOWN`**, never `HEALTHY` (`availability-v1`). `UNKNOWN` cannot settle.
+- **Dispute escalation / neutral arbitration** is proposed only — not implemented (`docs/JUDGE_FAQ.md` §4).
+- **Hold windows** default to ~1 hour invoice expiry; monthly SLA rolling renewal is **not** implemented (`docs/fiber-integration.md`).
+
 ## Residual risks called out to judges
 
 - Stuck offered TLC can halt live demos until expiry or new channel.
 - Failed fund attempts historically left Open invoices (mitigated by offered_tlc precheck).
 - Evaluate on stale observations recomputes UNKNOWN; terminal commitments now freeze stored verdict.
+- Vendor liquidity is locked for the hold duration (and possibly until TLC expiry after cancel).
+
+## Judge FAQ
+
+See `docs/JUDGE_FAQ.md` for probe independence, expiry, commercial incentives, and dispute resolution.

@@ -47,7 +47,7 @@ Quest point values and inaccessible fields: **not invented**. Operator must open
 
 Allowed: independently verifiable, financially backed commitments via Fiber hold invoices on testnet.  
 Disallowed unless evidenced: customers, revenue, production readiness, audits, regulatory clearance, world-first, full decentralization, commercial independent monitors, stablecoin production settlement.  
-`$699/mo` / `$1M ARR` = **hypotheses only** if mentioned.
+**Do not publish $699/mo, ARR, or any list price** — no validated pricing.
 
 ## Competitive note (high level)
 

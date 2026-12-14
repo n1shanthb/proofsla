@@ -39,9 +39,9 @@ export default function LandingPage() {
               <span className="block text-primary">backed by money.</span>
             </h1>
             <p className="mt-5 max-w-xl text-lg text-muted sm:text-xl">
-              Give enterprise customers independently verifiable, financially backed service commitments. When a
-              qualifying service failure occurs, compensation follows the agreed evidence rather than another support
-              ticket.
+              Offer enterprise buyers upfront funded rebates they can verify — reserved as Fiber hold invoices before
+              coverage, released only on agreed evidence, with receiver Paid confirmation. Not another discretionary
+              credit ticket.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button href="/demo">
@@ -68,8 +68,8 @@ export default function LandingPage() {
             <p className="text-sm text-muted">Vendor funds before coverage — Open is not funded</p>
             <div className="mt-6 space-y-3">
               <FlowStep n="1" title="Vendor funding" text="Fiber hold invoice → Received readback" />
-              <FlowStep n="2" title="Independent evidence" text="Two signed demo probes · availability-v1" />
-              <FlowStep n="3" title="Conditional compensation" text="Breach settles · healthy cancels hold" />
+              <FlowStep n="2" title="Signed evidence" text="Demo probes · availability-v1 · UNKNOWN ≠ healthy" />
+              <FlowStep n="3" title="Conditional compensation" text="Only BREACHED settles · healthy cancels hold" />
               <FlowStep n="4" title="Buyer-confirmed receipt" text="Receiver Paid readback, not UI optimism" />
             </div>
           </Card>
@@ -96,15 +96,15 @@ export default function LandingPage() {
               <ul className="mt-4 space-y-3 text-sm text-ink">
                 <li className="flex gap-2">
                   <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-success" />
-                  Rebate reserved before coverage begins
+                  Upfront funded rebate (Open is not funded)
                 </li>
                 <li className="flex gap-2">
                   <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-success" />
-                  Signed evidence + deterministic policy
+                  Deterministic policy on signed observations
                 </li>
                 <li className="flex gap-2">
                   <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-success" />
-                  Receiver-confirmed Fiber settlement readback
+                  Receiver-confirmed Fiber Paid — never UI optimism
                 </li>
               </ul>
             </Card>
@@ -133,14 +133,16 @@ export default function LandingPage() {
               <Building2 className="text-primary" size={22} />
               <h3 className="mt-3 text-lg font-semibold">Vendors</h3>
               <p className="mt-2 text-sm text-muted">
-                US and European inference and API providers who need financially reserved SLAs without discretionary credit theater.
+                Inference and API providers who win enterprise deals by showing money reserved before service — accepting
+                the real cost that hold invoices lock outbound channel liquidity for the coverage window.
               </p>
             </Card>
             <Card>
               <Scale className="text-primary" size={22} />
               <h3 className="mt-3 text-lg font-semibold">Buyers</h3>
               <p className="mt-2 text-sm text-muted">
-                Enterprise customers who need to see coverage, funding, trigger conditions, release authority, and actual receipt.
+                Enterprise customers who need coverage, funding, trigger conditions, release authority, and actual Paid
+                receipt — and who treat incomplete evidence as unresolved, not as success.
               </p>
             </Card>
           </div>
@@ -155,17 +157,19 @@ export default function LandingPage() {
               <h2 className="mt-2 text-2xl font-bold text-ink">Hold invoices on public CKB testnet</h2>
               <p className="mt-3 text-muted">
                 ProofSLA uses Fiber v0.10.1 hold invoices. Coverage is funded only after Received. Settlement releases a
-                verifier-controlled preimage. Healthy windows cancel the hold and restore capacity when readback confirms.
+                verifier-controlled preimage. Healthy windows cancel the hold; capacity is restored only when Fiber
+                readback confirms — cancel is not assumed restore. Short hold windows today; long commercial months would
+                need sequential funded renewals (not auto-implemented).
               </p>
               <ul className="mt-4 space-y-2 text-sm text-muted">
                 <li className="flex gap-2">
                   <Shield size={16} className="mt-0.5 text-primary" /> Mainnet disabled in application config
                 </li>
                 <li className="flex gap-2">
-                  <Shield size={16} className="mt-0.5 text-primary" /> Demo probes are not commercial monitors
+                  <Shield size={16} className="mt-0.5 text-primary" /> Demo probe keys are operator-controlled — not org-independent monitors
                 </li>
                 <li className="flex gap-2">
-                  <Shield size={16} className="mt-0.5 text-primary" /> Latency / throughput policies are planned expansions
+                  <Shield size={16} className="mt-0.5 text-primary" /> UNKNOWN never settles and never means SLA met
                 </li>
               </ul>
             </div>
@@ -187,8 +191,8 @@ export default function LandingPage() {
       </section>
 
       <footer className="mx-auto max-w-[1180px] px-6 py-8 text-center text-xs text-muted">
-        ProofSLA · testnet research prototype · demonstration probes are not independent commercial monitors · no
-        fabricated customers or audited claims
+        ProofSLA · testnet research prototype · demo probes ≠ independent commercial monitors · no public list pricing ·
+        no fabricated customers or audited claims
       </footer>
     </div>
   );
