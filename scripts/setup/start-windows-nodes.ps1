@@ -12,6 +12,8 @@ function Ensure-Node($Role, $RpcPort, $P2pPort) {
   $cfg = Get-Content $CfgDst -Raw
   $cfg = $cfg -replace '/ip4/0.0.0.0/tcp/8228', "/ip4/127.0.0.1/tcp/$P2pPort"
   $cfg = $cfg -replace '127.0.0.1:8227', "127.0.0.1:$RpcPort"
+  # Prefer Nervos public testnet RPC; ckbapp.dev often fails TLS/cell-dep resolution on Windows
+  $cfg = $cfg -replace 'rpc_url:\s*"[^"]+"', 'rpc_url: "https://testnet.ckb.dev/rpc"'
   Set-Content -Path $CfgDst -Value $cfg -NoNewline
 
   $KeyDst = Join-Path $Dir "ckb\key"
