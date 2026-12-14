@@ -1,7 +1,8 @@
 # ProofSLA — Final Submission Readiness Audit
 
-**Audited commit (pre-checkpoint tip during audit):** `a84bcdd` then remediations through settlement/liquidity fixes.  
-**Final checkpoint tag:** see `git log -1` after `docs: submission readiness audit checkpoint`.  
+**Audited checkpoint commit:** `15dc881`  
+**Tag:** `audit-20261214`  
+**Prior remediations in this audit:** `8a36f88`, `a84bcdd`, `f2a02ef`  
 **Audit date:** 2026-12-14  
 **Deadline:** 2026-12-19 05:29 IST  
 **Overall verdict:** **NOT READY** for first-place submission (unresolved P0 blockers remain).
