@@ -244,11 +244,11 @@ export default function NewCommitmentPage() {
                 <strong>availability-v1</strong>
               </div>
               <div>
-                <span>Available capacity</span>
+                <span>Local balance</span>
                 <strong>{formatCkb(channel.localBalance)}</strong>
               </div>
               <div>
-                <span>Offered TLC</span>
+                <span>Offered TLC (held)</span>
                 <strong>{formatCkb(channel.offeredTlc)}</strong>
               </div>
               <div>

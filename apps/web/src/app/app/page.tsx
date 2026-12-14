@@ -105,9 +105,9 @@ export default function OverviewPage() {
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <MetricCard
-          label="Available capacity"
+          label="Channel local balance"
           value={formatCkb(channel.localBalance)}
-          hint="Vendor local balance"
+          hint="Not all local balance is spendable while TLC holds are open"
           icon={Coins}
         />
         <MetricCard
@@ -203,11 +203,11 @@ export default function OverviewPage() {
             </div>
             <div className="mt-4 psla-detail-grid">
               <div>
-                <span>Available capacity</span>
+                <span>Local balance</span>
                 <strong>{formatCkb(channel.localBalance)}</strong>
               </div>
               <div>
-                <span>Held (offered TLC)</span>
+                <span>Offered TLC (held)</span>
                 <strong>{formatCkb(channel.offeredTlc)}</strong>
               </div>
               <div>
