@@ -5,8 +5,9 @@ import Link from "next/link";
 import { api, ApiError } from "@/lib/api";
 import type { Commitment } from "@/lib/types";
 import { settlementBucket } from "@/lib/commitments";
-import { formatCkb, shortId } from "@/lib/utils";
-import { Card, Eyebrow } from "@/components/ui/Card";
+import { formatCkb, formatTs, shortId } from "@/lib/utils";
+import { Card } from "@/components/ui/Card";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { ErrorState, LoadingSkeleton, EmptyState } from "@/components/ui/EmptyState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { cn } from "@/lib/utils";
@@ -45,22 +46,21 @@ export default function SettlementsPage() {
   if (error && list === null) return <ErrorState title="Unavailable" message={error} onRetry={load} />;
 
   return (
-    <div className="space-y-6">
-      <div>
-        <p className="text-xs font-bold uppercase tracking-[0.15em] text-primary">Fiber</p>
-        <h1 className="text-3xl font-bold text-ink">Settlements</h1>
-        <p className="mt-1 text-muted">Paid rebates require Fiber PAID and commercial SETTLED — never assumed in UI.</p>
-      </div>
+    <div className="space-y-5">
+      <PageHeader
+        title="Settlements"
+        description="Paid rebates require Fiber PAID and commercial SETTLED — never assumed in UI."
+      />
 
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-1.5">
         {FILTERS.map((f) => (
           <button
             key={f.id}
             type="button"
             onClick={() => setFilter(f.id)}
             className={cn(
-              "rounded-control px-3 py-2 text-sm font-semibold",
-              filter === f.id ? "psla-gradient text-white" : "bg-white text-muted border border-border",
+              "rounded-md px-3 py-1.5 text-sm font-semibold",
+              filter === f.id ? "bg-primary-soft text-primary" : "text-muted hover:bg-primary-soft/40",
             )}
           >
             {f.label}
@@ -71,25 +71,45 @@ export default function SettlementsPage() {
       {filtered.length === 0 ? (
         <EmptyState title="No items" description="No commitments match this settlement filter." />
       ) : (
-        <div className="space-y-3">
-          {filtered.map((c) => (
-            <Card key={c.id} className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <Eyebrow>{c.covered_service}</Eyebrow>
-                <p className="font-semibold text-ink">{formatCkb(c.rebate_amount_shannons)}</p>
-                <p className="text-sm text-muted">{shortId(c.id)}</p>
-              </div>
-              <div className="flex items-center gap-3">
-                <StatusBadge tone="soft">
-                  {c.commercial_status} / {c.fiber_status}
-                </StatusBadge>
-                <Link href={`/app/settlements/${c.id}`} className="text-sm font-semibold text-primary hover:underline">
-                  Receipt →
-                </Link>
-              </div>
-            </Card>
-          ))}
-        </div>
+        <Card className="!p-0 overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[760px] text-left text-sm">
+              <thead>
+                <tr className="border-b border-border bg-[#faf9ff] text-xs text-muted">
+                  <th className="px-5 py-3 font-semibold">Transaction</th>
+                  <th className="px-3 py-3 font-semibold">Amount</th>
+                  <th className="px-3 py-3 font-semibold">Status</th>
+                  <th className="px-3 py-3 font-semibold">Evidence</th>
+                  <th className="px-3 py-3 font-semibold">Updated</th>
+                  <th className="px-5 py-3 font-semibold text-right">Receipt</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map((c) => (
+                  <tr key={c.id} className="border-b border-border/80 hover:bg-primary-soft/20">
+                    <td className="px-5 py-3.5">
+                      <p className="font-semibold text-ink">{c.covered_service}</p>
+                      <p className="font-mono text-xs text-muted">{shortId(c.id, 6)}</p>
+                    </td>
+                    <td className="px-3 py-3.5 tabular font-semibold">{formatCkb(c.rebate_amount_shannons)}</td>
+                    <td className="px-3 py-3.5">
+                      <StatusBadge tone="soft">
+                        {c.commercial_status} / {c.fiber_status}
+                      </StatusBadge>
+                    </td>
+                    <td className="px-3 py-3.5 text-muted">{c.evidence_verdict}</td>
+                    <td className="px-3 py-3.5 text-xs text-muted">{formatTs(c.updated_at)}</td>
+                    <td className="px-5 py-3.5 text-right">
+                      <Link href={`/app/settlements/${c.id}`} className="font-semibold text-primary hover:underline">
+                        Open →
+                      </Link>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Card>
       )}
     </div>
   );
