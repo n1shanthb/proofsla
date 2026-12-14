@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { api, ApiError } from "@/lib/api";
@@ -11,6 +11,7 @@ import { CommitmentStatusChips } from "@/components/CommitmentStatusChips";
 import { CopyIdentifier } from "@/components/ui/CopyIdentifier";
 import { Card, Eyebrow } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { EmptyState, ErrorState, LoadingSkeleton } from "@/components/ui/EmptyState";
 import { StatusBadge, evidenceTone } from "@/components/ui/StatusBadge";
 
@@ -22,7 +23,6 @@ export default function VerificationDetailPage() {
   const [verdict, setVerdict] = useState<Verdict | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [rawOpen, setRawOpen] = useState(false);
-  const [rawObsOpen, setRawObsOpen] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
@@ -56,6 +56,16 @@ export default function VerificationDetailPage() {
     }
   }
 
+  const byProbe = useMemo(() => {
+    const map = new Map<string, Observation[]>();
+    for (const o of observations) {
+      const list = map.get(o.probe_id) ?? [];
+      list.push(o);
+      map.set(o.probe_id, list);
+    }
+    return map;
+  }, [observations]);
+
   if (!commitment && !error) return <LoadingSkeleton label="Loading evidence…" />;
   if (error && !commitment) return <ErrorState title="Unavailable" message={error} onRetry={load} />;
   if (!commitment) return null;
@@ -67,139 +77,145 @@ export default function VerificationDetailPage() {
 
   return (
     <div className="space-y-6">
-      <VerificationDetailHeader id={id} />
-      <Card focus>
-        <Eyebrow>Evidence verdict</Eyebrow>
-        <div className="mt-2 flex flex-wrap items-center gap-3">
-          <StatusBadge tone={evidenceTone(displayVerdict)} className="text-sm">
-            {displayVerdict}
-          </StatusBadge>
-          <Button variant="secondary" disabled={busy} onClick={evaluate}>
-            {busy ? "Evaluating…" : "Re-evaluate"}
+      <PageHeader
+        eyebrow="Verification"
+        title="Evidence chain"
+        description={`Commitment ${id} · demo probes are not commercial monitors`}
+        actions={
+          <Button variant="secondary" href={`/app/commitments/${id}`}>
+            Commitment
           </Button>
-        </div>
-        {reasons.length > 0 ? (
-          <ul className="mt-4 list-inside list-disc text-sm text-muted">
-            {reasons.map((r) => (
-              <li key={r}>{r}</li>
-            ))}
-          </ul>
-        ) : (
-          <p className="mt-3 text-sm text-muted">
-            Run evaluate to refresh reason codes from stored observations. Current stored verdict:{" "}
-            <strong>{c.evidence_verdict}</strong>.
-          </p>
-        )}
-        <p className="mt-4 text-xs text-muted">
-          Probes <code>probe-a</code> and <code>probe-b</code> are separate demonstration processes for this prototype —
-          not independent commercial monitoring organizations.
-        </p>
-      </Card>
+        }
+      />
 
-      <Card>
-        <Eyebrow>Signed observations</Eyebrow>
-        <p className="mt-1 text-sm text-muted">
-          Human-readable probe results associated with this commitment. Signatures and public keys are shown; private
-          keys and preimages are never exposed.
-        </p>
-        {observations.length === 0 ? (
-          <div className="mt-4">
-            <EmptyState
-              title="No observations yet"
-              description="Run the judge demo probes or ingest signed observations before evaluation."
-            />
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(280px,1fr)]">
+        <div className="space-y-4">
+          <div className="grid gap-4 md:grid-cols-2">
+            {["probe-a", "probe-b"].map((probeId) => {
+              const list = byProbe.get(probeId) ?? [];
+              const latest = list[list.length - 1];
+              return (
+                <Card key={probeId} className={latest ? "focus border-[#a78bfa]" : undefined}>
+                  <Eyebrow>Demo process · {probeId}</Eyebrow>
+                  {latest ? (
+                    <>
+                      <p className="mt-2 text-lg font-semibold text-ink">HTTP {latest.response_status}</p>
+                      <p className="text-sm text-muted">
+                        {formatTs(latest.observed_at)} · {latest.latency_ms} ms
+                      </p>
+                      <p className="mt-2 text-xs text-muted">{list.length} observation(s)</p>
+                      <p className="mt-3 break-all font-mono text-[10px] text-muted">
+                        sig {latest.signature_hex.slice(0, 28)}…
+                      </p>
+                      <p className="mt-1 text-xs text-muted">
+                        Signature present (Ed25519 hex). Backend validates on ingest — UI does not invent validation
+                        results.
+                      </p>
+                    </>
+                  ) : (
+                    <p className="mt-3 text-sm text-muted">No observations from this probe yet.</p>
+                  )}
+                </Card>
+              );
+            })}
           </div>
-        ) : (
-          <ul className="mt-4 divide-y divide-border">
-            {observations.map((o) => (
-              <li key={o.observation_id} className="py-4">
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div>
-                    <p className="font-semibold text-ink">
-                      {o.probe_id}{" "}
-                      <span className="text-sm font-normal text-muted">· HTTP {o.response_status}</span>
-                    </p>
-                    <p className="mt-1 text-sm text-muted">
-                      Observed {formatTs(o.observed_at)} · latency {o.latency_ms} ms
-                    </p>
-                    <p className="mt-1 text-xs text-muted">
-                      Contract {shortId(o.commitment_id)} · endpoint {o.endpoint_id}
-                    </p>
-                  </div>
-                  <CopyIdentifier label="Observation" value={o.observation_id} />
-                </div>
-                <p className="mt-2 break-all font-mono text-[11px] text-muted">
-                  pubkey {o.public_key_hex.slice(0, 16)}… · sig {o.signature_hex.slice(0, 24)}…
-                </p>
-              </li>
-            ))}
-          </ul>
-        )}
-        <button
-          type="button"
-          className="mt-3 text-sm font-semibold text-primary hover:underline"
-          onClick={() => setRawObsOpen(!rawObsOpen)}
-        >
-          {rawObsOpen ? "Hide raw observations" : "Expand raw observations JSON"}
-        </button>
-        {rawObsOpen ? (
-          <pre className="mt-3 max-h-80 overflow-auto rounded-lg bg-[#f4f2fc] p-3 text-xs">
-            {JSON.stringify(observations, null, 2)}
-          </pre>
-        ) : null}
-      </Card>
 
-      <Card>
-        <Eyebrow>Funding & invoice</Eyebrow>
-        {c.invoice_hash ? (
-          <CopyIdentifier label="Invoice hash" value={c.invoice_hash} full />
-        ) : (
-          <p className="text-sm text-muted">No invoice hash</p>
-        )}
-        {txUrl ? (
-          <p className="mt-3 text-sm">
-            Funding tx:{" "}
-            <a href={txUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary hover:underline">
-              Explorer
-            </a>
-          </p>
-        ) : (
-          <p className="mt-3 text-sm text-muted">No funding tx ref on record</p>
-        )}
-        <div className="mt-4">
-          <CommitmentStatusChips commitment={c} />
+          <Card>
+            <div className="flex items-center justify-center gap-2 py-2 text-xs font-semibold uppercase tracking-wider text-primary">
+              <span className="h-px flex-1 bg-border" />
+              Observations → policy
+              <span className="h-px flex-1 bg-border" />
+            </div>
+            <Eyebrow>Policy evaluation</Eyebrow>
+            <div className="mt-2 flex flex-wrap items-center gap-3">
+              <StatusBadge tone={evidenceTone(displayVerdict)} className="text-sm">
+                {displayVerdict}
+              </StatusBadge>
+              <Button variant="secondary" disabled={busy} onClick={evaluate}>
+                {busy ? "Evaluating…" : "Re-evaluate"}
+              </Button>
+            </div>
+            {reasons.length > 0 ? (
+              <ul className="mt-4 list-inside list-disc text-sm text-muted">
+                {reasons.map((r) => (
+                  <li key={r}>{r}</li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-3 text-sm text-muted">
+                Run evaluate to refresh reason codes. Stored verdict: <strong>{c.evidence_verdict}</strong>.
+              </p>
+            )}
+          </Card>
+
+          <Card>
+            <Eyebrow>All signed observations</Eyebrow>
+            {observations.length === 0 ? (
+              <div className="mt-3">
+                <EmptyState
+                  title="No observations yet"
+                  description="Run judge demo probes or ingest signed observations before evaluation."
+                />
+              </div>
+            ) : (
+              <ul className="mt-3 divide-y divide-border">
+                {observations.map((o) => (
+                  <li key={o.observation_id} className="flex flex-wrap items-start justify-between gap-2 py-3">
+                    <div>
+                      <p className="font-semibold text-ink">
+                        {o.probe_id} · HTTP {o.response_status}
+                      </p>
+                      <p className="text-xs text-muted">
+                        {formatTs(o.observed_at)} · {o.latency_ms} ms · {shortId(o.commitment_id, 6)}
+                      </p>
+                    </div>
+                    <CopyIdentifier label="Obs" value={o.observation_id} />
+                  </li>
+                ))}
+              </ul>
+            )}
+            <button
+              type="button"
+              className="mt-3 text-sm font-semibold text-primary hover:underline"
+              onClick={() => setRawOpen(!rawOpen)}
+            >
+              {rawOpen ? "Hide technical JSON" : "Expand technical details"}
+            </button>
+            {rawOpen ? (
+              <pre className="mt-3 max-h-80 overflow-auto rounded-lg bg-[#f4f2fc] p-3 text-xs">
+                {JSON.stringify({ commitment: c, observations, verdict }, null, 2)}
+              </pre>
+            ) : null}
+          </Card>
         </div>
-      </Card>
 
-      <Card>
-        <button
-          type="button"
-          className="flex w-full items-center justify-between text-left"
-          onClick={() => setRawOpen(!rawOpen)}
-        >
-          <Eyebrow>Raw commitment JSON</Eyebrow>
-          <span className="text-sm text-primary">{rawOpen ? "Hide" : "Expand"}</span>
-        </button>
-        {rawOpen ? (
-          <pre className="mt-3 max-h-96 overflow-auto rounded-lg bg-[#f4f2fc] p-3 text-xs">{JSON.stringify(c, null, 2)}</pre>
-        ) : null}
-      </Card>
-    </div>
-  );
-}
-
-function VerificationDetailHeader({ id }: { id: string }) {
-  return (
-    <div>
-      <p className="text-xs font-bold uppercase tracking-[0.15em] text-primary">Verification</p>
-      <h1 className="text-2xl font-bold text-ink">Evidence panel</h1>
-      <p className="text-sm text-muted">
-        <Link href="/app/verification" className="text-primary hover:underline">
-          All commitments
-        </Link>
-        {" · "}
-        {id}
-      </p>
+        <div className="space-y-4">
+          <Card>
+            <Eyebrow>Evidence verdict</Eyebrow>
+            <p className="mt-2 text-3xl font-bold text-ink">{displayVerdict}</p>
+            <div className="mt-4">
+              <CommitmentStatusChips commitment={c} />
+            </div>
+          </Card>
+          <Card>
+            <Eyebrow>Invoice & funding</Eyebrow>
+            {c.invoice_hash ? <CopyIdentifier label="Invoice hash" value={c.invoice_hash} full /> : <p className="text-sm text-muted">No invoice</p>}
+            {txUrl ? (
+              <p className="mt-3 text-sm">
+                Funding tx:{" "}
+                <a href={txUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary hover:underline">
+                  Explorer
+                </a>
+              </p>
+            ) : null}
+            <p className="mt-4 text-xs text-muted">
+              <Link href={`/buyer/${id}`} className="text-primary hover:underline">
+                Buyer certificate
+              </Link>
+            </p>
+          </Card>
+        </div>
+      </div>
     </div>
   );
 }
