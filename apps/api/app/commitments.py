@@ -167,8 +167,23 @@ async def fund_commitment(session: AsyncSession, commitment_id: str) -> Commitme
     if not ready:
         raise FiberError("insufficient liquidity / no ChannelReady channel")
     local = int(ready[0].get("local_balance", "0x0"), 16)
+    offered = int(ready[0].get("offered_tlc_balance", "0x0"), 16)
+    # Fiber send liquidity is not total local_balance. A non-zero offered TLC
+    # (including Inflight after cancel/expiry) can leave max outbound at 0 even
+    # when local_balance looks large. Refuse before creating an Open invoice.
+    if offered > 0:
+        raise FiberError(
+            "insufficient outbound liquidity: existing offered_tlc "
+            f"{offered} blocks new sends until cleared "
+            f"(local_balance={local}, required={row.rebate_amount_shannons}); "
+            "not creating hold invoice"
+        )
     if local < row.rebate_amount_shannons:
-        raise FiberError("insufficient channel capacity for rebate")
+        raise FiberError(
+            "insufficient channel local_balance "
+            f"(local={local}, required={row.rebate_amount_shannons}); "
+            "not creating hold invoice"
+        )
 
     preimage, payment_hash = generate_preimage()
     PreimageStore(get_settings().verifier_preimage_store).save(commitment_id, preimage)
@@ -453,17 +468,12 @@ async def authorize_settlement(session: AsyncSession, commitment_id: str) -> dic
     row = await session.get(CommitmentRow, commitment_id)
     if not row:
         raise FiberError("commitment not found")
-    now = _now()
-    if now > _aware(row.decision_deadline):
-        row.commercial_status = CommercialStatus.EXPIRED.value
-        row.updated_at = now
-        await session.commit()
-        raise FiberError("decision deadline expired")
 
     if not row.invoice_hash:
         raise FiberError("unfunded commitment")
 
-    # Always reconcile Fiber first
+    # Always reconcile Fiber first — already-Paid must short-circuit before deadline expiry
+    # so replay/reconcile never invents a second payment or rewrites a settled rebate.
     got = await buyer_fiber().get_invoice(row.invoice_hash)
     invoice_status = got.get("status")
     row.fiber_status = _map_fiber(invoice_status).value
@@ -479,6 +489,18 @@ async def authorize_settlement(session: AsyncSession, commitment_id: str) -> dic
             "idempotency": "fiber_readback",
             "second_payment_created": False,
         }
+
+    now = _now()
+    if now > _aware(row.decision_deadline):
+        # Do not overwrite terminal CANCELLED; unpaid expired coverage becomes EXPIRED.
+        if row.commercial_status not in {
+            CommercialStatus.SETTLED.value,
+            CommercialStatus.CANCELLED.value,
+        }:
+            row.commercial_status = CommercialStatus.EXPIRED.value
+            row.updated_at = now
+            await session.commit()
+        raise FiberError("decision deadline expired")
 
     if invoice_status != "Received":
         row.commercial_status = CommercialStatus.UNRESOLVED.value
