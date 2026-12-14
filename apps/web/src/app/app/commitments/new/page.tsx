@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api, ApiError } from "@/lib/api";
 import type { Commitment, CommitmentCreate, FiberStatus } from "@/lib/types";
@@ -9,6 +9,8 @@ import { vendorChannelSummary } from "@/lib/fiber";
 import { formatCkb } from "@/lib/utils";
 import { Button } from "@/components/ui/Button";
 import { Card, Eyebrow } from "@/components/ui/Card";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { Stepper } from "@/components/ui/Stepper";
 import { StatusBadge, fiberTone } from "@/components/ui/StatusBadge";
 import { ErrorState } from "@/components/ui/EmptyState";
 
@@ -16,7 +18,14 @@ const DEMO_HEALTH = process.env.NEXT_PUBLIC_DEMO_URL
   ? `${process.env.NEXT_PUBLIC_DEMO_URL.replace(/\/$/, "")}/health`
   : "http://127.0.0.1:8100/health";
 
-const STEPS = ["Service", "Rebate & window", "Policy & probes", "Review", "Fund", "Confirm"] as const;
+const STEPS = [
+  { id: "service", label: "Service agreement" },
+  { id: "rebate", label: "Rebate & coverage" },
+  { id: "policy", label: "Verification policy" },
+  { id: "review", label: "Review" },
+  { id: "fund", label: "Fund hold" },
+  { id: "confirm", label: "Confirm Received" },
+];
 
 type FormState = {
   vendor_id: string;
@@ -59,13 +68,13 @@ export default function NewCommitmentPage() {
   }, [loadFiber]);
 
   const channel = vendorChannelSummary(fiber);
+  const rebateShannons = useMemo(() => Math.round(parseFloat(form.rebate_ckb || "0") * 1e8), [form.rebate_ckb]);
 
   function buildBody(): CommitmentCreate {
     const now = new Date();
     const start = new Date(now.getTime() - 5 * 60 * 1000);
     const end = new Date(now.getTime() + Number(form.hours) * 3600 * 1000);
     const decision = new Date(now.getTime() + Number(form.decision_hours) * 3600 * 1000);
-    const rebate = Math.round(parseFloat(form.rebate_ckb || "0") * 1e8);
     return {
       vendor_id: form.vendor_id,
       buyer_id: form.buyer_id,
@@ -74,7 +83,7 @@ export default function NewCommitmentPage() {
       coverage_start: start.toISOString(),
       coverage_end: end.toISOString(),
       decision_deadline: decision.toISOString(),
-      rebate_amount_shannons: rebate,
+      rebate_amount_shannons: rebateShannons,
       asset: "CKB",
       network: "testnet",
       policy_version: "availability-v1",
@@ -90,6 +99,7 @@ export default function NewCommitmentPage() {
       const c = await api.createCommitment(buildBody());
       setCommitment(c);
       setStep(4);
+      void loadFiber();
     } catch (e) {
       setError(e instanceof ApiError ? e.body : "Create failed");
     } finally {
@@ -105,6 +115,7 @@ export default function NewCommitmentPage() {
       const c = await api.fund(commitment.id);
       setCommitment(c);
       setStep(5);
+      void loadFiber();
     } catch (e) {
       setError(e instanceof ApiError ? e.body : "Fund failed");
     } finally {
@@ -130,220 +141,251 @@ export default function NewCommitmentPage() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
-      <div>
-        <p className="text-xs font-bold uppercase tracking-[0.15em] text-primary">Wizard</p>
-        <h1 className="text-3xl font-bold text-ink">Create commitment</h1>
+    <div className="space-y-6">
+      <PageHeader
+        title="Create commitment"
+        description="Guided funding workflow — Open is not funded until Fiber reports Received."
+      />
+
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(280px,1fr)]">
+        <div className="space-y-4">
+          {error ? <ErrorState title="Step failed" message={error} /> : null}
+
+          {step < 4 ? (
+            <Card>
+              <Eyebrow>Step {step + 1}</Eyebrow>
+              <h2 className="mt-1 text-lg font-semibold text-ink">{STEPS[step].label}</h2>
+              <p className="mt-1 text-sm text-muted">{stepHint(step)}</p>
+              <div className="mt-5">
+                <WizardFields step={step} form={form} setForm={setForm} />
+              </div>
+              <div className="mt-6 flex justify-between">
+                <Button variant="ghost" disabled={step === 0 || busy} onClick={() => setStep(step - 1)}>
+                  Back
+                </Button>
+                {step < 3 ? (
+                  <Button onClick={() => setStep(step + 1)}>Continue</Button>
+                ) : (
+                  <Button disabled={busy} onClick={createDraft}>
+                    {busy ? "Creating…" : "Create draft"}
+                  </Button>
+                )}
+              </div>
+            </Card>
+          ) : null}
+
+          {step === 4 && commitment ? (
+            <Card>
+              <Eyebrow>Fund</Eyebrow>
+              <h2 className="mt-1 text-lg font-semibold text-ink">Create Fiber hold invoice</h2>
+              <p className="mt-2 text-sm text-muted">
+                Current invoice state:{" "}
+                <StatusBadge tone={fiberTone(commitment.fiber_status)}>{commitment.fiber_status}</StatusBadge>
+              </p>
+              <p className="mt-2 text-sm text-muted">
+                Funding is established only after receiver <strong className="text-ink">Received</strong> — not when the
+                invoice is Open.
+              </p>
+              <div className="mt-5">
+                <Button disabled={busy} onClick={fundHold}>
+                  {busy ? "Funding…" : "Fund hold"}
+                </Button>
+              </div>
+            </Card>
+          ) : null}
+
+          {step === 5 && commitment ? (
+            <Card focus>
+              <Eyebrow>Confirm</Eyebrow>
+              <h2 className="mt-1 text-lg font-semibold text-ink">Independently confirm Received</h2>
+              <p className="mt-2 text-sm text-muted">
+                Refresh Fiber readbacks. Activation is blocked until funded coverage is established.
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <StatusBadge tone={fiberTone(commitment.fiber_status)}>{commitment.fiber_status}</StatusBadge>
+                <StatusBadge tone="soft">{commitment.commercial_status}</StatusBadge>
+              </div>
+              <div className="mt-5 flex flex-wrap gap-2">
+                <Button disabled={busy} onClick={refreshReceived}>
+                  {busy ? "Checking…" : "Refresh & confirm"}
+                </Button>
+                <Button variant="secondary" href={`/app/commitments/${commitment.id}`}>
+                  Open detail
+                </Button>
+              </div>
+            </Card>
+          ) : null}
+        </div>
+
+        <div className="space-y-4 lg:sticky lg:top-24 lg:self-start">
+          <Card>
+            <Eyebrow>Progress</Eyebrow>
+            <div className="mt-4">
+              <Stepper steps={STEPS} current={step} />
+            </div>
+          </Card>
+          <Card className="psla-hero">
+            <Eyebrow>Agreement summary</Eyebrow>
+            <div className="mt-3 psla-detail-grid">
+              <div>
+                <span>Service</span>
+                <strong>{form.covered_service}</strong>
+              </div>
+              <div>
+                <span>Proposed rebate</span>
+                <strong>{formatCkb(rebateShannons)}</strong>
+              </div>
+              <div>
+                <span>Coverage</span>
+                <strong>{form.hours}h window</strong>
+              </div>
+              <div>
+                <span>Policy</span>
+                <strong>availability-v1</strong>
+              </div>
+              <div>
+                <span>Available capacity</span>
+                <strong>{formatCkb(channel.localBalance)}</strong>
+              </div>
+              <div>
+                <span>Offered TLC</span>
+                <strong>{formatCkb(channel.offeredTlc)}</strong>
+              </div>
+              <div>
+                <span>Vendor / buyer</span>
+                <strong>
+                  {form.vendor_id} / {form.buyer_id}
+                </strong>
+              </div>
+              <div>
+                <span>Probes</span>
+                <strong>probe-a · probe-b (demo)</strong>
+              </div>
+            </div>
+            {commitment?.invoice_hash ? (
+              <p className="mt-4 break-all font-mono text-[11px] text-muted">Invoice {commitment.invoice_hash}</p>
+            ) : null}
+          </Card>
+        </div>
       </div>
-
-      <Card>
-        <Eyebrow>Channel capacity</Eyebrow>
-        <p className="mt-2 text-sm text-muted">
-          Local balance {formatCkb(channel.localBalance)} · Offered TLC {formatCkb(channel.offeredTlc)}
-        </p>
-        <p className="mt-1 text-xs text-muted">Demo endpoint: {form.covered_endpoint}</p>
-      </Card>
-
-      <WizardStepper step={step} />
-
-      {error ? <ErrorState title="Step failed" message={error} /> : null}
-
-      {step < 4 ? (
-        <WizardForms step={step} form={form} setForm={setForm} setStep={setStep} busy={busy} onCreate={createDraft} />
-      ) : null}
-
-      {step === 4 && commitment ? (
-        <Card>
-          <h2 className="font-semibold text-ink">Fund Fiber hold</h2>
-          <p className="mt-2 text-sm text-muted">
-            Invoice state:{" "}
-            <StatusBadge tone={fiberTone(commitment.fiber_status)}>{commitment.fiber_status}</StatusBadge>
-            {" — "}
-            Open means the hold is not yet funded; Received confirms payer capacity is committed.
-          </p>
-          <div className="mt-4 flex gap-2">
-            <Button disabled={busy} onClick={fundHold}>
-              {busy ? "Funding…" : "Fund hold"}
-            </Button>
-          </div>
-        </Card>
-      ) : null}
-
-      {step === 5 && commitment ? (
-        <Card focus>
-          <h2 className="font-semibold text-ink">Confirm Received</h2>
-          <p className="mt-2 text-sm text-muted">
-            Refresh from Fiber receiver readback. Funded coverage is shown only after{" "}
-            <strong className="text-ink">RECEIVED</strong> and commercial <strong className="text-ink">FUNDED</strong>.
-          </p>
-          <p className="mt-3">
-            <StatusBadge tone={fiberTone(commitment.fiber_status)}>{commitment.fiber_status}</StatusBadge>{" "}
-            <StatusBadge tone="soft">{commitment.commercial_status}</StatusBadge>
-          </p>
-          <ConfirmButtons busy={busy} refreshReceived={refreshReceived} id={commitment.id} />
-        </Card>
-      ) : null}
     </div>
   );
 }
 
-function WizardStepper({ step }: { step: number }) {
-  return (
-    <ol className="flex flex-wrap gap-2 text-xs font-semibold text-muted">
-      {STEPS.map((label, i) => (
-        <li
-          key={label}
-          className={`rounded-md px-2 py-1 ${i <= step ? "bg-primary-soft text-primary" : "bg-border/40"}`}
-        >
-          {i + 1}. {label}
-        </li>
-      ))}
-    </ol>
-  );
+function stepHint(step: number): string {
+  switch (step) {
+    case 0:
+      return "Define the controlled demo endpoint and service identity persisted by the API.";
+    case 1:
+      return "Set rebate amount (CKB), coverage window, and decision deadline.";
+    case 2:
+      return "Availability-v1 with two demonstration probe processes — not commercial monitors.";
+    case 3:
+      return "Review fields the backend can persist and enforce, then create a draft commitment.";
+    default:
+      return "";
+  }
 }
 
-function ConfirmButtons({
-  busy,
-  refreshReceived,
-  id,
-}: {
-  busy: boolean;
-  refreshReceived: () => void;
-  id: string;
-}) {
-  return (
-    <div className="mt-4 flex flex-wrap gap-2">
-      <Button disabled={busy} onClick={refreshReceived}>
-        {busy ? "Checking…" : "Refresh & confirm"}
-      </Button>
-      <Button variant="secondary" href={`/app/commitments/${id}`}>
-        Open detail
-      </Button>
-    </div>
-  );
-}
-
-function WizardForms({
+function WizardFields({
   step,
   form,
   setForm,
-  setStep,
-  busy,
-  onCreate,
 }: {
   step: number;
   form: FormState;
   setForm: React.Dispatch<React.SetStateAction<FormState>>;
-  setStep: (n: number) => void;
-  busy: boolean;
-  onCreate: () => void;
 }) {
+  if (step === 0) {
+    return (
+      <fieldset className="space-y-3">
+        <label className="block text-sm font-semibold">
+          Service name
+          <input
+            className="mt-1.5 w-full rounded-control border border-border px-3 py-2.5 font-normal"
+            value={form.covered_service}
+            onChange={(e) => setForm({ ...form, covered_service: e.target.value })}
+          />
+        </label>
+        <label className="block text-sm font-semibold">
+          Endpoint (controlled demo)
+          <input
+            className="mt-1.5 w-full rounded-control border border-border px-3 py-2.5 font-mono text-xs font-normal"
+            value={form.covered_endpoint}
+            onChange={(e) => setForm({ ...form, covered_endpoint: e.target.value })}
+          />
+        </label>
+      </fieldset>
+    );
+  }
+  if (step === 1) {
+    return (
+      <fieldset className="space-y-3">
+        <label className="block text-sm font-semibold">
+          Rebate (CKB)
+          <input
+            type="number"
+            min="0.01"
+            step="0.01"
+            className="mt-1.5 w-full rounded-control border border-border px-3 py-2.5 font-normal"
+            value={form.rebate_ckb}
+            onChange={(e) => setForm({ ...form, rebate_ckb: e.target.value })}
+          />
+        </label>
+        <label className="block text-sm font-semibold">
+          Coverage window (hours)
+          <input
+            type="number"
+            className="mt-1.5 w-full rounded-control border border-border px-3 py-2.5 font-normal"
+            value={form.hours}
+            onChange={(e) => setForm({ ...form, hours: e.target.value })}
+          />
+        </label>
+        <label className="block text-sm font-semibold">
+          Decision deadline (hours from now)
+          <input
+            type="number"
+            className="mt-1.5 w-full rounded-control border border-border px-3 py-2.5 font-normal"
+            value={form.decision_hours}
+            onChange={(e) => setForm({ ...form, decision_hours: e.target.value })}
+          />
+        </label>
+      </fieldset>
+    );
+  }
+  if (step === 2) {
+    return (
+      <div className="space-y-3 rounded-xl border border-border bg-[#faf9ff] p-4 text-sm text-muted">
+        <p>
+          Policy: <strong className="text-ink">availability-v1</strong>
+        </p>
+        <p>
+          Demo probes: <code className="text-ink">probe-a</code>, <code className="text-ink">probe-b</code>
+        </p>
+        <p>Pubkeys are bound at observation time; conflicting or stale evidence never settles.</p>
+      </div>
+    );
+  }
   return (
-    <Card>
-      {step === 0 ? (
-        <fieldset className="space-y-3">
-          <label className="block text-sm">
-            Service name
-            <input
-              className="mt-1 w-full rounded-control border border-border px-3 py-2"
-              value={form.covered_service}
-              onChange={(e) => setForm({ ...form, covered_service: e.target.value })}
-            />
-          </label>
-          <label className="block text-sm">
-            Endpoint (controlled demo)
-            <input
-              className="mt-1 w-full rounded-control border border-border px-3 py-2 font-mono text-xs"
-              value={form.covered_endpoint}
-              onChange={(e) => setForm({ ...form, covered_endpoint: e.target.value })}
-            />
-          </label>
-        </fieldset>
-      ) : null}
-      {step === 1 ? (
-        <fieldset className="space-y-3">
-          <label className="block text-sm">
-            Rebate (CKB)
-            <input
-              type="number"
-              min="0.01"
-              step="0.01"
-              className="mt-1 w-full rounded-control border border-border px-3 py-2"
-              value={form.rebate_ckb}
-              onChange={(e) => setForm({ ...form, rebate_ckb: e.target.value })}
-            />
-          </label>
-          <label className="block text-sm">
-            Coverage window (hours)
-            <input
-              type="number"
-              className="mt-1 w-full rounded-control border border-border px-3 py-2"
-              value={form.hours}
-              onChange={(e) => setForm({ ...form, hours: e.target.value })}
-            />
-          </label>
-          <label className="block text-sm">
-            Decision deadline (hours from now)
-            <input
-              type="number"
-              className="mt-1 w-full rounded-control border border-border px-3 py-2"
-              value={form.decision_hours}
-              onChange={(e) => setForm({ ...form, decision_hours: e.target.value })}
-            />
-          </label>
-        </fieldset>
-      ) : null}
-      {step === 2 ? (
-        <div className="space-y-2 text-sm text-muted">
-          <p>
-            Policy: <strong className="text-ink">availability-v1</strong>
-          </p>
-          <p>
-            Demo probes: <code className="text-ink">probe-a</code>, <code className="text-ink">probe-b</code> (server-side
-            demo processes, not commercial monitors).
-          </p>
-          <p>Expected probe pubkeys: empty at create — signatures validated when bound.</p>
-        </div>
-      ) : null}
-      {step === 3 ? (
-        <div className="space-y-2 text-sm">
-          <p>
-            Rebate: <strong>{formatCkb(Math.round(parseFloat(form.rebate_ckb) * 1e8))}</strong>
-          </p>
-          <p>
-            Buyer / vendor: {form.buyer_id} / {form.vendor_id}
-          </p>
-          <p className="text-muted">Network: testnet · Asset CKB</p>
-        </div>
-      ) : null}
-      <WizardNav step={step} setStep={setStep} busy={busy} onCreate={onCreate} />
-    </Card>
-  );
-}
-
-function WizardNav({
-  step,
-  setStep,
-  busy,
-  onCreate,
-}: {
-  step: number;
-  setStep: (n: number) => void;
-  busy: boolean;
-  onCreate: () => void;
-}) {
-  return (
-    <div className="mt-6 flex justify-between">
-      <Button variant="ghost" disabled={step === 0 || busy} onClick={() => setStep(step - 1)}>
-        Back
-      </Button>
-      {step < 3 ? (
-        <Button onClick={() => setStep(step + 1)}>Continue</Button>
-      ) : (
-        <Button disabled={busy} onClick={onCreate}>
-          {busy ? "Creating…" : "Create draft"}
-        </Button>
-      )}
+    <div className="psla-detail-grid text-sm">
+      <div>
+        <span>Rebate</span>
+        <strong>{formatCkb(Math.round(parseFloat(form.rebate_ckb) * 1e8))}</strong>
+      </div>
+      <div>
+        <span>Network</span>
+        <strong>testnet · CKB</strong>
+      </div>
+      <div>
+        <span>Buyer / vendor</span>
+        <strong>
+          {form.buyer_id} / {form.vendor_id}
+        </strong>
+      </div>
+      <div>
+        <span>Endpoint</span>
+        <strong className="font-mono text-xs">{form.covered_endpoint}</strong>
+      </div>
     </div>
   );
 }
