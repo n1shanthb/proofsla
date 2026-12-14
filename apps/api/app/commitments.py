@@ -366,6 +366,34 @@ async def evaluate_commitment(session: AsyncSession, commitment_id: str) -> Verd
         expected_probe_ids=list(row.expected_probe_ids),
         observations=obs,
     )
+    # Terminal commercial states: do not overwrite the historical evidence verdict.
+    # Recompute is returned for inspection, but SETTLED/CANCELLED/EXPIRED records stay frozen.
+    terminal = row.commercial_status in {
+        CommercialStatus.SETTLED.value,
+        CommercialStatus.CANCELLED.value,
+        CommercialStatus.EXPIRED.value,
+    }
+    if terminal:
+        frozen = EvidenceVerdict(row.evidence_verdict)
+        reasons = list(verdict.reasons) + [
+            f"historical_frozen:{row.commercial_status}",
+            f"stored_verdict:{row.evidence_verdict}",
+            f"recomputed_verdict:{verdict.verdict.value}",
+        ]
+        await _event(
+            session,
+            row.id,
+            "evaluate_readonly",
+            {"stored": row.evidence_verdict, "recomputed": verdict.verdict.value, "reasons": reasons},
+        )
+        await session.commit()
+        return VerdictOut(
+            commitment_id=row.id,
+            verdict=frozen,
+            reasons=reasons,
+            observation_ids=verdict.observation_ids,
+        )
+
     row.evidence_verdict = verdict.verdict.value
     row.updated_at = _now()
     await _event(session, row.id, "evaluated", {"verdict": verdict.verdict.value, "reasons": verdict.reasons})
