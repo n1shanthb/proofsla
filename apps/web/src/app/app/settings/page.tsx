@@ -6,6 +6,8 @@ import type { FiberStatus } from "@/lib/types";
 import { vendorChannelSummary } from "@/lib/fiber";
 import { formatCkb } from "@/lib/utils";
 import { Card, Eyebrow } from "@/components/ui/Card";
+import { CopyIdentifier } from "@/components/ui/CopyIdentifier";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { ErrorState, LoadingSkeleton } from "@/components/ui/EmptyState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 
@@ -35,70 +37,141 @@ export default function SettingsPage() {
   if (error && !health) return <ErrorState title="Settings unavailable" message={error} onRetry={load} />;
 
   return (
-    <SettingsContent health={health} channel={channel} fiber={fiber} error={error} load={load} />
-  );
-}
+    <div className="space-y-6">
+      <PageHeader
+        title="Settings"
+        description="Environment, connectivity, and demonstration identity limits."
+      />
 
-function SettingsContent({
-  health,
-  channel,
-  fiber,
-  error,
-  load,
-}: {
-  health: { ok: boolean; network: string; mainnet_enabled: boolean } | null;
-  channel: ReturnType<typeof vendorChannelSummary>;
-  fiber: FiberStatus | null;
-  error: string | null;
-  load: () => void;
-}) {
-  return (
-    <div className="mx-auto max-w-2xl space-y-6">
-      <div>
-        <p className="text-xs font-bold uppercase tracking-[0.15em] text-primary">Environment</p>
-        <h1 className="text-3xl font-bold text-ink">Settings</h1>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Card>
+          <Eyebrow>Environment</Eyebrow>
+          <div className="mt-3 psla-detail-grid">
+            <div>
+              <span>Network</span>
+              <strong>{health?.network ?? "—"}</strong>
+            </div>
+            <div>
+              <span>Mainnet</span>
+              <strong>
+                <StatusBadge tone={health?.mainnet_enabled ? "bad" : "good"}>
+                  {health?.mainnet_enabled ? "Enabled" : "Disabled"}
+                </StatusBadge>
+              </strong>
+            </div>
+          </div>
+          <p className="mt-3 text-xs text-muted">No mainnet toggle in this prototype — testnet only.</p>
+        </Card>
+
+        <Card>
+          <Eyebrow>API connectivity</Eyebrow>
+          <div className="mt-3 psla-detail-grid">
+            <div>
+              <span>Status</span>
+              <strong>
+                <StatusBadge tone={health?.ok ? "good" : "bad"}>{health?.ok ? "OK" : "Down"}</StatusBadge>
+              </strong>
+            </div>
+            <div>
+              <span>Base URL</span>
+              <strong className="font-mono text-xs">{api.baseUrl}</strong>
+            </div>
+          </div>
+          {error ? (
+            <div className="mt-3">
+              <ErrorState title="Refresh issue" message={error} onRetry={load} />
+            </div>
+          ) : null}
+        </Card>
+
+        <Card>
+          <Eyebrow>Fiber node status</Eyebrow>
+          <div className="mt-3 space-y-3">
+            {fiber?.vendor?.pubkey ? (
+              <CopyIdentifier label="Vendor pubkey" value={fiber.vendor.pubkey} full />
+            ) : (
+              <p className="text-sm text-muted">Vendor pubkey unavailable</p>
+            )}
+            {fiber?.buyer?.pubkey ? (
+              <CopyIdentifier label="Buyer pubkey" value={fiber.buyer.pubkey} full />
+            ) : (
+              <p className="text-sm text-muted">Buyer pubkey unavailable</p>
+            )}
+            <div className="psla-detail-grid">
+              <div>
+                <span>Vendor version</span>
+                <strong>{fiber?.vendor?.version ? `v${fiber.vendor.version}` : "—"}</strong>
+              </div>
+              <div>
+                <span>Buyer version</span>
+                <strong>{fiber?.buyer?.version ? `v${fiber.buyer.version}` : "—"}</strong>
+              </div>
+            </div>
+          </div>
+        </Card>
+
+        <Card>
+          <Eyebrow>Channel capacity</Eyebrow>
+          <div className="mt-3 psla-detail-grid">
+            <div>
+              <span>Local balance</span>
+              <strong>{formatCkb(channel.localBalance)}</strong>
+            </div>
+            <div>
+              <span>Offered TLC</span>
+              <strong>{formatCkb(channel.offeredTlc)}</strong>
+            </div>
+            <div>
+              <span>Channel state</span>
+              <strong>{channel.stateName ?? "—"}</strong>
+            </div>
+            <div>
+              <span>Channel id</span>
+              <strong className="font-mono text-xs">{channel.channelId ?? "—"}</strong>
+            </div>
+          </div>
+        </Card>
+
+        <Card>
+          <Eyebrow>Demonstration identities</Eyebrow>
+          <p className="mt-2 text-sm text-muted">
+            Vendor / Buyer switcher is a <strong className="text-ink">demo identity</strong> label only — not production
+            authentication.
+          </p>
+          <div className="mt-3 psla-detail-grid">
+            <div>
+              <span>Vendor label</span>
+              <strong>vendor-demo / Inference Co.</strong>
+            </div>
+            <div>
+              <span>Buyer label</span>
+              <strong>buyer-demo</strong>
+            </div>
+          </div>
+        </Card>
+
+        <Card>
+          <Eyebrow>Application version</Eyebrow>
+          <div className="mt-3 psla-detail-grid">
+            <div>
+              <span>Product</span>
+              <strong>ProofSLA Phase 3.1 UI</strong>
+            </div>
+            <div>
+              <span>Theme</span>
+              <strong>Gradient Tech</strong>
+            </div>
+            <div>
+              <span>Web</span>
+              <strong>Next.js 15 · apps/web</strong>
+            </div>
+            <div>
+              <span>Fiber target</span>
+              <strong>v0.10.1 testnet</strong>
+            </div>
+          </div>
+        </Card>
       </div>
-
-      <Card>
-        <Eyebrow>API health</Eyebrow>
-        {health ? (
-          <ul className="mt-3 space-y-2 text-sm">
-            <li>
-              Status: <StatusBadge tone={health.ok ? "good" : "bad"}>{health.ok ? "OK" : "Down"}</StatusBadge>
-            </li>
-            <li>
-              Network: <strong>{health.network}</strong>
-            </li>
-            <li>
-              Mainnet:{" "}
-              <StatusBadge tone={health.mainnet_enabled ? "bad" : "good"}>
-                {health.mainnet_enabled ? "Enabled" : "Disabled"}
-              </StatusBadge>
-            </li>
-          </ul>
-        ) : null}
-        <p className="mt-4 text-xs text-muted">No mainnet toggle in this prototype — testnet only.</p>
-      </Card>
-
-      <Card>
-        <Eyebrow>Fiber status</Eyebrow>
-        <p className="mt-2 text-sm text-muted">
-          Vendor pubkey: <code className="text-xs">{fiber?.vendor?.pubkey ?? "—"}</code>
-        </p>
-        <p className="text-sm text-muted">
-          Local balance {formatCkb(channel.localBalance)} · Offered {formatCkb(channel.offeredTlc)}
-        </p>
-      </Card>
-
-      <Card>
-        <Eyebrow>Identity</Eyebrow>
-        <p className="mt-2 text-sm text-muted">
-          Vendor/Buyer role switcher in the shell is a <strong className="text-ink">demo identity</strong> label only — not
-          authentication.
-        </p>
-      </Card>
-
-      {error ? <ErrorState title="Refresh issue" message={error} onRetry={load} /> : null}
     </div>
   );
 }
