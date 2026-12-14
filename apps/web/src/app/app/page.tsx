@@ -32,9 +32,18 @@ export default function OverviewPage() {
     setLoading(true);
     setError(null);
     try {
-      const [f, list] = await Promise.all([api.fiberStatus(), api.listCommitments()]);
-      setFiber(f);
+      const list = await api.listCommitments();
       setCommitments(list);
+      try {
+        setFiber(await api.fiberStatus());
+      } catch (fiberErr) {
+        setFiber(null);
+        setError(
+          fiberErr instanceof ApiError
+            ? `Fiber status unavailable: ${fiberErr.body}`
+            : "Fiber status unavailable — commitments still shown",
+        );
+      }
     } catch (e) {
       setError(e instanceof ApiError ? e.body : "Failed to load overview");
     } finally {

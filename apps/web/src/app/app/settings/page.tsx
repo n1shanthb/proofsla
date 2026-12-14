@@ -19,9 +19,18 @@ export default function SettingsPage() {
   const load = useCallback(async () => {
     setError(null);
     try {
-      const [h, f] = await Promise.all([api.health(), api.fiberStatus()]);
+      const h = await api.health();
       setHealth(h);
-      setFiber(f);
+      try {
+        setFiber(await api.fiberStatus());
+      } catch (fiberErr) {
+        setFiber(null);
+        setError(
+          fiberErr instanceof ApiError
+            ? `Fiber status unavailable: ${fiberErr.body}`
+            : "Fiber status unavailable",
+        );
+      }
     } catch (e) {
       setError(e instanceof ApiError ? e.body : "Backend unavailable");
     }
