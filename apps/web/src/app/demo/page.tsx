@@ -1,12 +1,14 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import Link from "next/link";
+import { Building2, Scale, ShieldCheck } from "lucide-react";
 import { api, ApiError } from "@/lib/api";
 import { isFundedCoverage, isPaidRebate } from "@/lib/types";
 import { DEFAULT_RECORDED_RUN, SCENARIO_FOLDERS, fetchRecordedJson } from "@/lib/recorded";
 import { Button } from "@/components/ui/Button";
 import { Card, Eyebrow } from "@/components/ui/Card";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { cn } from "@/lib/utils";
 
@@ -14,11 +16,25 @@ type DemoMode = "LIVE" | "RECORDED";
 type Scenario = keyof typeof SCENARIO_FOLDERS;
 type StepState = "pending" | "running" | "done" | "error";
 
-const SCENARIOS: { id: Scenario; title: string; probeMode: "outage" | "healthy" | "conflict"; outcome: string }[] = [
-  { id: "A", title: "Breach → settle → Paid", probeMode: "outage", outcome: "BREACHED then Fiber PAID + SETTLED" },
-  { id: "B", title: "Healthy → cancel", probeMode: "healthy", outcome: "HEALTHY then cancel hold + capacity restored" },
-  { id: "C", title: "Conflicting probes", probeMode: "conflict", outcome: "UNKNOWN — settlement rejected" },
-  { id: "D", title: "Replay settle / reconcile", probeMode: "outage", outcome: "Second settle must not create payment" },
+const SCENARIOS: {
+  id: Scenario;
+  title: string;
+  probeMode: "outage" | "healthy" | "conflict";
+  outcome: string;
+}[] = [
+  { id: "A", title: "Qualifying breach", probeMode: "outage", outcome: "Fund → evaluate → receiver Paid" },
+  { id: "B", title: "Healthy service", probeMode: "healthy", outcome: "Cancel hold → capacity restore readback" },
+  { id: "C", title: "Conflicting evidence", probeMode: "conflict", outcome: "UNKNOWN → no payout" },
+  { id: "D", title: "Replay & reconciliation", probeMode: "outage", outcome: "second_payment_created = false" },
+];
+
+const FLOW = [
+  "Rebate committed",
+  "Coverage established",
+  "Evidence collected",
+  "Policy evaluated",
+  "Settled or cancelled",
+  "Independent confirmation",
 ];
 
 export default function JudgeDemoPage() {
@@ -29,6 +45,14 @@ export default function JudgeDemoPage() {
   const [error, setError] = useState<string | null>(null);
   const [recordedSummary, setRecordedSummary] = useState<unknown>(null);
   const [commitmentId, setCommitmentId] = useState<string | null>(null);
+  const [techOpen, setTechOpen] = useState(false);
+  const [finalSnapshot, setFinalSnapshot] = useState<unknown>(null);
+
+  const flowProgress = useMemo(() => {
+    const done = steps.filter((s) => s.state === "done").length;
+    const total = Math.max(steps.length, 1);
+    return Math.min(FLOW.length, Math.round((done / total) * FLOW.length));
+  }, [steps]);
 
   const resetSteps = (labels: string[]) => setSteps(labels.map((label) => ({ label, state: "pending" as StepState })));
 
@@ -37,6 +61,7 @@ export default function JudgeDemoPage() {
     setBusy(true);
     setError(null);
     setRecordedSummary(null);
+    setFinalSnapshot(null);
     const folder = SCENARIO_FOLDERS[scenario];
     const labels = ["Load SUMMARY", "Load scenario artifacts", "Display evidence"];
     resetSteps(labels);
@@ -51,9 +76,14 @@ export default function JudgeDemoPage() {
       );
       const id = created.id ?? null;
       setCommitmentId(id);
+      setFinalSnapshot(final);
       setSteps((s) =>
         s.map((x, i) =>
-          i === 1 ? { ...x, state: "done", detail: `Recorded id ${id ?? "—"}` } : i === 2 ? { ...x, state: "done", detail: JSON.stringify(final).slice(0, 100) + "…" } : x,
+          i === 1
+            ? { ...x, state: "done", detail: `Recorded id ${id ?? "—"}` }
+            : i === 2
+              ? { ...x, state: "done", detail: "Sanitized artifact loaded (not a new payment)" }
+              : x,
         ),
       );
     } catch (e) {
@@ -69,6 +99,7 @@ export default function JudgeDemoPage() {
     setBusy(true);
     setError(null);
     setRecordedSummary(null);
+    setFinalSnapshot(null);
     const cfg = SCENARIOS.find((s) => s.id === scenario)!;
     const labels = [
       "Create commitment",
@@ -125,8 +156,8 @@ export default function JudgeDemoPage() {
 
       if (scenario === "B") {
         setSteps((prev) => prev.map((s, i) => (i === idx ? { ...s, state: "running" } : s)));
-        await api.cancel(c.id);
-        advance("done");
+        const cancel = await api.cancel(c.id);
+        advance("done", cancel.capacity_restored ? "capacity_restored" : "cancel returned");
       } else if (scenario === "C") {
         setSteps((prev) => prev.map((s, i) => (i === idx ? { ...s, state: "running" } : s)));
         try {
@@ -151,6 +182,7 @@ export default function JudgeDemoPage() {
 
       setSteps((prev) => prev.map((s, i) => (i === idx ? { ...s, state: "running" } : s)));
       const final = await api.getCommitment(c.id);
+      setFinalSnapshot(final);
       const pass =
         scenario === "A" || scenario === "D"
           ? isPaidRebate(final)
@@ -168,110 +200,173 @@ export default function JudgeDemoPage() {
 
   return (
     <div className="space-y-6">
-      <DemoHeader mode={mode} />
+      <PageHeader
+        title="Interactive judge demo"
+        description="Vendor funds → evidence verifier → buyer confirmation. Animations never imply payment before backend confirmation."
+      />
 
-      <Card>
-        <Eyebrow>Mode</Eyebrow>
-        <div className="mt-3 flex flex-wrap gap-2">
-          <ModeButton active={mode === "LIVE"} onClick={() => setMode("LIVE")} label="LIVE" hint="Real testnet API + server-signed probes" />
-          <ModeButton active={mode === "RECORDED"} onClick={() => setMode("RECORDED")} label="RECORDED" hint="Sanitized JSON from evidence/testnet — not live" />
-        </div>
-        {mode === "RECORDED" ? (
-          <p className="mt-3 text-sm text-warning">
-            Recorded replay — sanitized artifacts only. Never presented as live Fiber settlement.
-          </p>
-        ) : (
-          <p className="mt-3 text-sm text-muted">Live mode uses your local FastAPI + Fiber testnet. Requires funded channel capacity.</p>
-        )}
-      </Card>
+      <div className="grid gap-3 md:grid-cols-3">
+        <ActorCard icon={Building2} title="Vendor" text="Funds capped rebate as Fiber hold" active={flowProgress >= 1} />
+        <ActorCard icon={ShieldCheck} title="Evidence verifier" text="Signed probes + availability-v1" active={flowProgress >= 3} />
+        <ActorCard icon={Scale} title="Buyer" text="Confirms Received / Paid readbacks" active={flowProgress >= 6 || (!!finalSnapshot && mode === "RECORDED")} />
+      </div>
 
-      <div className="grid gap-3 md:grid-cols-2">
-        {SCENARIOS.map((s) => (
+      <Card className="overflow-hidden !p-0">
+        <div className="grid md:grid-cols-2">
           <button
-            key={s.id}
             type="button"
             disabled={busy}
-            onClick={() => setScenario(s.id)}
+            onClick={() => setMode("LIVE")}
             className={cn(
-              "rounded-card border p-4 text-left transition",
-              scenario === s.id ? "border-primary bg-primary-soft/40" : "border-border bg-white hover:border-primary/30",
+              "border-b border-border p-5 text-left transition md:border-b-0 md:border-r",
+              mode === "LIVE" ? "bg-gradient-to-br from-[#9638e9]/15 to-[#6028e8]/10" : "bg-white hover:bg-primary-soft/20",
             )}
           >
-            <p className="font-semibold text-ink">
-              {s.id}. {s.title}
-            </p>
-            <p className="mt-1 text-sm text-muted">{s.outcome}</p>
+            <StatusBadge tone={mode === "LIVE" ? "good" : "neutral"}>LIVE TESTNET</StatusBadge>
+            <h2 className="mt-2 text-lg font-semibold text-ink">Real Fiber operations</h2>
+            <p className="mt-1 text-sm text-muted">Creates holds, probes, settle/cancel against running nodes.</p>
           </button>
-        ))}
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => setMode("RECORDED")}
+            className={cn(
+              "p-5 text-left transition",
+              mode === "RECORDED" ? "bg-gradient-to-br from-[#9638e9]/15 to-[#6028e8]/10" : "bg-white hover:bg-primary-soft/20",
+            )}
+          >
+            <StatusBadge tone={mode === "RECORDED" ? "good" : "neutral"}>RECORDED EVIDENCE</StatusBadge>
+            <h2 className="mt-2 text-lg font-semibold text-ink">Sanitized prior testnet run</h2>
+            <p className="mt-1 text-sm text-muted">Read-only. Never silently substituted for live payments.</p>
+          </button>
+        </div>
+      </Card>
+
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+        <Card>
+          <Eyebrow>Scenario</Eyebrow>
+          <div className="mt-3 space-y-2">
+            {SCENARIOS.map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                disabled={busy}
+                onClick={() => setScenario(s.id)}
+                className={cn(
+                  "flex w-full items-center justify-between rounded-xl border px-4 py-3 text-left transition",
+                  scenario === s.id ? "border-primary bg-primary-soft/50" : "border-border hover:border-primary/30",
+                )}
+              >
+                <div>
+                  <p className="font-semibold text-ink">
+                    {s.id} · {s.title}
+                  </p>
+                  <p className="text-sm text-muted">{s.outcome}</p>
+                </div>
+                {scenario === s.id ? <StatusBadge tone="soft">Selected</StatusBadge> : null}
+              </button>
+            ))}
+          </div>
+          <div className="mt-5 flex flex-wrap gap-2">
+            <Button disabled={busy} onClick={mode === "LIVE" ? runLive : runRecorded}>
+              {busy ? "Running…" : mode === "LIVE" ? "Start live scenario" : "Load recorded scenario"}
+            </Button>
+            <Button
+              variant="ghost"
+              disabled={busy}
+              onClick={() => {
+                setSteps([]);
+                setError(null);
+                setFinalSnapshot(null);
+                setRecordedSummary(null);
+              }}
+            >
+              Reset UI
+            </Button>
+          </div>
+          {error ? <p className="mt-3 text-sm text-danger">{error}</p> : null}
+          {commitmentId ? (
+            <p className="mt-3 text-sm">
+              Commitment:{" "}
+              <Link href={`/app/commitments/${commitmentId}`} className="font-semibold text-primary hover:underline">
+                {commitmentId}
+              </Link>
+            </p>
+          ) : null}
+        </Card>
+
+        <Card>
+          <Eyebrow>Lifecycle flow</Eyebrow>
+          <ul className="mt-4">
+            {FLOW.map((label, i) => {
+              const done = i < flowProgress;
+              const active = i === flowProgress && busy;
+              return (
+                <li key={label} className="relative border-l-2 border-[#ddd6fe] pb-4 pl-[18px] last:border-transparent last:pb-0">
+                  <span
+                    className={cn(
+                      "absolute -left-[9px] top-1 h-3 w-3 rounded-full border-[3px] border-white",
+                      done ? "bg-success" : active ? "bg-primary animate-pulse" : "bg-[#a78bfa]",
+                    )}
+                  />
+                  <p className={cn("text-sm font-semibold", done || active ? "text-ink" : "text-muted")}>{label}</p>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="mt-4 h-px bg-border" />
+          <div className="mt-4">
+            <Eyebrow>Execution steps</Eyebrow>
+          </div>
+          <ul className="mt-3 space-y-2">
+            {steps.length === 0 ? <li className="text-sm text-muted">Awaiting start</li> : null}
+            {steps.map((step) => (
+              <li key={step.label} className="flex items-start gap-2 text-sm">
+                <StepDot state={step.state} />
+                <span>
+                  <strong className="text-ink">{step.label}</strong>
+                  {step.detail ? <span className="text-muted"> — {step.detail}</span> : null}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Card>
       </div>
 
       <Card>
-        <Button disabled={busy} onClick={mode === "LIVE" ? runLive : runRecorded}>
-          {busy ? "Running…" : mode === "LIVE" ? "Run live scenario" : "Load recorded scenario"}
-        </Button>
-        {commitmentId ? (
-          <p className="mt-3 text-sm">
-            Commitment:{" "}
-            <Link href={`/app/commitments/${commitmentId}`} className="font-semibold text-primary hover:underline">
-              {commitmentId}
-            </Link>
-          </p>
-        ) : null}
-        {error ? <p className="mt-3 text-sm text-danger">{error}</p> : null}
-        <ul className="mt-4 space-y-2">
-          {steps.map((step) => (
-            <li key={step.label} className="flex items-start gap-2 text-sm">
-              <StepDot state={step.state} />
-              <span>
-                <strong className="text-ink">{step.label}</strong>
-                {step.detail ? <span className="text-muted"> — {step.detail}</span> : null}
-              </span>
-            </li>
-          ))}
-        </ul>
-        {recordedSummary ? (
-          <pre className="mt-4 max-h-48 overflow-auto rounded-lg bg-[#f4f2fc] p-3 text-xs">{JSON.stringify(recordedSummary, null, 2)}</pre>
-        ) : null}
+        <button type="button" className="flex w-full items-center justify-between text-left" onClick={() => setTechOpen(!techOpen)}>
+          <Eyebrow>Technical evidence panel</Eyebrow>
+          <span className="text-sm font-semibold text-primary">{techOpen ? "Hide" : "Expand"}</span>
+        </button>
+        {techOpen ? (
+          <pre className="mt-3 max-h-96 overflow-auto rounded-lg bg-[#f4f2fc] p-3 text-xs">
+            {JSON.stringify({ mode, scenario, commitmentId, recordedSummary, finalSnapshot, steps }, null, 2)}
+          </pre>
+        ) : (
+          <p className="mt-2 text-sm text-muted">Raw step outputs and artifacts for technical judges.</p>
+        )}
       </Card>
     </div>
   );
 }
 
-function DemoHeader({ mode }: { mode: DemoMode }) {
-  return (
-    <div>
-      <p className="text-xs font-bold uppercase tracking-[0.15em] text-primary">Judge</p>
-      <h1 className="text-3xl font-bold text-ink">Demo scenarios A–D</h1>
-      <p className="mt-1 text-muted">
-        {mode === "LIVE" ? "Live Fiber testnet" : "Recorded evidence"} · dual demo probes (not commercial monitors)
-      </p>
-    </div>
-  );
-}
-
-function ModeButton({
+function ActorCard({
+  icon: Icon,
+  title,
+  text,
   active,
-  onClick,
-  label,
-  hint,
 }: {
+  icon: React.ComponentType<{ size?: number; className?: string }>;
+  title: string;
+  text: string;
   active: boolean;
-  onClick: () => void;
-  label: string;
-  hint: string;
 }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={cn(
-        "rounded-control border px-4 py-2 text-left",
-        active ? "border-primary bg-primary-soft" : "border-border bg-white",
-      )}
-    >
-      <StatusBadge tone={active ? "good" : "neutral"}>{label}</StatusBadge>
-      <p className="mt-1 text-xs text-muted">{hint}</p>
-    </button>
+    <Card className={cn(active && "border-[#a78bfa] bg-primary-soft/30")}>
+      <Icon size={20} className="text-primary" />
+      <p className="mt-2 font-semibold text-ink">{title}</p>
+      <p className="text-sm text-muted">{text}</p>
+    </Card>
   );
 }
 
