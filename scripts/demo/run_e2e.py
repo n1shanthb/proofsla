@@ -98,16 +98,24 @@ def probe_keys() -> dict[str, str]:
     return keys
 
 
-def create_commitment(keys: dict[str, str], dir_: Path) -> dict:
+def create_commitment(
+    keys: dict[str, str],
+    dir_: Path,
+    *,
+    service: str = "proofsla-demo",
+    artifact: str = "01-created",
+    decision_deadline: datetime | None = None,
+    coverage_end: datetime | None = None,
+) -> dict:
     now = datetime.now(timezone.utc)
     body = {
         "vendor_id": "vendor-demo",
         "buyer_id": "buyer-demo",
         "covered_endpoint": DEMO,
-        "covered_service": "proofsla-demo",
+        "covered_service": service,
         "coverage_start": (now - timedelta(minutes=5)).isoformat(),
-        "coverage_end": (now + timedelta(hours=2)).isoformat(),
-        "decision_deadline": (now + timedelta(hours=3)).isoformat(),
+        "coverage_end": (coverage_end or (now + timedelta(hours=2))).isoformat(),
+        "decision_deadline": (decision_deadline or (now + timedelta(hours=3))).isoformat(),
         "rebate_amount_shannons": 100_000_000,
         "asset": "CKB",
         "network": "testnet",
@@ -116,7 +124,7 @@ def create_commitment(keys: dict[str, str], dir_: Path) -> dict:
         "expected_probe_pubkeys": keys,
     }
     c = api("POST", "/commitments", body)
-    save(dir_, "01-created", c)
+    save(dir_, artifact, c)
     return c
 
 
@@ -200,10 +208,21 @@ def scenario_b(keys: dict[str, str]) -> str:
     final = api("GET", f"/commitments/{c['id']}")
     save(d, "07-final", final)
     save(d, "08-after", api("GET", "/fiber/status"))
+    # Prove reuse with a second funded hold (actual Received), then healthy cancel.
+    reuse = create_commitment(keys, d, service="proofsla-demo-reuse", artifact="09-reuse-created")
+    funded_reuse = api("POST", f"/commitments/{reuse['id']}/fund")
+    save(d, "10-reuse-funded", funded_reuse)
+    api("POST", f"/commitments/{reuse['id']}/activate")
+    save(d, "11-reuse-observations", submit_obs(reuse["id"], {"probe-a": "healthy", "probe-b": "healthy"}))
+    api("POST", f"/commitments/{reuse['id']}/evaluate")
+    cancel_reuse = api("POST", f"/commitments/{reuse['id']}/cancel")
+    save(d, "12-reuse-cancel", cancel_reuse)
     ok = (
         final["fiber_status"] == "CANCELLED"
         and verdict["verdict"] == "HEALTHY"
         and cancel.get("capacity_restored") is True
+        and funded_reuse.get("fiber_status") == "RECEIVED"
+        and cancel_reuse.get("capacity_restored") is True
     )
     return "PASS" if ok else "FAIL"
 
@@ -211,7 +230,14 @@ def scenario_b(keys: dict[str, str]) -> str:
 def scenario_c(keys: dict[str, str]) -> str:
     d = EVIDENCE / "C-conflict-no-pay"
     print("=== C conflict -> no pay ===")
-    c = create_commitment(keys, d)
+    now = datetime.now(timezone.utc)
+    # Short decision window so post-deadline cleanup is contractual (not early cancel).
+    c = create_commitment(
+        keys,
+        d,
+        decision_deadline=now + timedelta(seconds=45),
+        coverage_end=now + timedelta(seconds=30),
+    )
     funded = api("POST", f"/commitments/{c['id']}/fund")
     save(d, "02-funded", funded)
     api("POST", f"/commitments/{c['id']}/activate")
@@ -228,6 +254,17 @@ def scenario_c(keys: dict[str, str]) -> str:
         and final["fiber_status"] == "RECEIVED"
         and final["commercial_status"] != "SETTLED"
     )
+    # Wait until decision_deadline, then cleanup (never cancels early).
+    deadline = datetime.fromisoformat(c["decision_deadline"].replace("Z", "+00:00"))
+    if deadline.tzinfo is None:
+        deadline = deadline.replace(tzinfo=timezone.utc)
+    wait_s = max(0.0, (deadline - datetime.now(timezone.utc)).total_seconds() + 1.0)
+    if wait_s:
+        print(f"C waiting {wait_s:.1f}s for decision_deadline before cleanup")
+        time.sleep(wait_s)
+    cleanup = api("POST", f"/commitments/{c['id']}/cleanup-expired-hold")
+    save(d, "08-cleanup-after-deadline", cleanup)
+    # Note: capacity_restored may be false while Inflight TLC remains — recorded honestly.
     return "PASS" if ok else "FAIL"
 
 
@@ -270,7 +307,9 @@ def main() -> int:
         "C": scenario_c,
         "D": scenario_d,
     }
-    order = ["A", "B", "C", "D"] if which == "all" else [which.upper()]
+    # D before C so an unresolved conflict hold cannot starve replay funding.
+    # C performs post-deadline cleanup (never early cancel).
+    order = ["A", "B", "D", "C"] if which == "all" else [which.upper()]
     for name in order:
         try:
             results[name] = runners[name](keys)

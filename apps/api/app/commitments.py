@@ -186,24 +186,43 @@ async def fund_commitment(session: AsyncSession, commitment_id: str) -> Commitme
     ready = [c for c in channels if c.get("state", {}).get("state_name") == "ChannelReady"]
     if not ready:
         raise FiberError("insufficient liquidity / no ChannelReady channel")
-    local = int(ready[0].get("local_balance", "0x0"), 16)
-    offered = int(ready[0].get("offered_tlc_balance", "0x0"), 16)
-    # Fiber send liquidity is not total local_balance. A non-zero offered TLC
-    # (including Inflight after cancel/expiry) can leave max outbound at 0 even
-    # when local_balance looks large. Refuse before creating an Open invoice.
-    if offered > 0:
+
+    def _usable(ch: dict) -> tuple[int, int, int]:
+        local_i = int(ch.get("local_balance", "0x0"), 16)
+        offered_i = int(ch.get("offered_tlc_balance", "0x0"), 16)
+        pending_i = len(ch.get("pending_tlcs") or [])
+        return local_i, offered_i, pending_i
+
+    # Prefer channels with zero offered TLC and no pending TLCs (avoids stuck Inflight).
+    candidates = []
+    for ch in ready:
+        local_i, offered_i, pending_i = _usable(ch)
+        if offered_i == 0 and pending_i == 0 and local_i >= row.rebate_amount_shannons:
+            candidates.append((pending_i, offered_i, -local_i, ch))
+    if not candidates:
+        # Fall back: offered cleared but stale pending entry may remain after Failed payment.
+        for ch in ready:
+            local_i, offered_i, pending_i = _usable(ch)
+            if offered_i == 0 and local_i >= row.rebate_amount_shannons:
+                candidates.append((pending_i, offered_i, -local_i, ch))
+    if not candidates:
+        details = [
+            {
+                "channel_id": (c.get("channel_id") or "")[:18],
+                "local": _usable(c)[0],
+                "offered": _usable(c)[1],
+                "pending": _usable(c)[2],
+            }
+            for c in ready
+        ]
         raise FiberError(
-            "insufficient outbound liquidity: existing offered_tlc "
-            f"{offered} blocks new sends until cleared "
-            f"(local_balance={local}, required={row.rebate_amount_shannons}); "
+            "insufficient outbound liquidity on all ChannelReady channels; "
+            f"required={row.rebate_amount_shannons}; channels={details}; "
             "not creating hold invoice"
         )
-    if local < row.rebate_amount_shannons:
-        raise FiberError(
-            "insufficient channel local_balance "
-            f"(local={local}, required={row.rebate_amount_shannons}); "
-            "not creating hold invoice"
-        )
+    candidates.sort()
+    selected = candidates[0][3]
+    local, offered, _pending = _usable(selected)
 
     preimage, payment_hash = generate_preimage()
     PreimageStore(get_settings().verifier_preimage_store).save(commitment_id, preimage)
@@ -644,18 +663,98 @@ async def cancel_healthy(session: AsyncSession, commitment_id: str) -> dict:
     row.updated_at = _now()
     before_offered = int(before_ch.get("offered_tlc_balance") or "0x0", 16)
     after_offered = int(after_ch.get("offered_tlc_balance") or "0x0", 16)
+    pending_after = len(after_ch.get("pending_tlcs") or [])
     result = {
         "status": "cancelled",
         "before_offered_tlc": before_ch.get("offered_tlc_balance"),
         "after_offered_tlc": after_ch.get("offered_tlc_balance"),
         "before_local": before_ch.get("local_balance"),
         "after_local": after_ch.get("local_balance"),
-        # Restored if this cancel cleared offered TLC (may still have other holds)
-        "capacity_restored": after_offered < before_offered or (
-            before_offered > 0 and after_offered == 0
+        "pending_tlc_count_after": pending_after,
+        # Usable outbound after cancel: invoice Cancelled and offered TLC cleared.
+        # Do not require a positive before→after delta (Fiber may report offered=0
+        # on the selected channel snapshot even when the hold was active).
+        "capacity_restored": confirm.get("status") == "Cancelled" and after_offered == 0,
+        "offered_cleared_shannons": max(before_offered - after_offered, 0),
+    }
+    await _event(session, row.id, "cancelled", result)
+    await session.commit()
+    return result
+
+
+async def cleanup_unresolved_after_deadline(session: AsyncSession, commitment_id: str) -> dict:
+    """Safe cleanup for unresolved holds AFTER the contractual decision deadline.
+
+    Does NOT cancel UNKNOWN/BREACHED during an open authorization window.
+    Verifies Fiber Cancelled and reports offered TLC / pending TLC readbacks
+    instead of assuming capacity restoration.
+    """
+    assert_testnet_only()
+    row = await session.get(CommitmentRow, commitment_id)
+    if not row:
+        raise FiberError("commitment not found")
+    if not row.invoice_hash:
+        raise FiberError("unfunded commitment")
+
+    now = _now()
+    if now <= _aware(row.decision_deadline):
+        raise FiberError(
+            "cleanup refused: decision deadline has not passed; "
+            "unresolved contractual holds must not be cancelled early"
+        )
+
+    if row.commercial_status == CommercialStatus.SETTLED.value or row.fiber_status == FiberPaymentStatus.PAID.value:
+        raise FiberError("cleanup refused: commitment already settled/paid")
+
+    got = await buyer_fiber().get_invoice(row.invoice_hash)
+    invoice_status = got.get("status")
+
+    before = await vendor_fiber().list_channels()
+    before_ch = next((c for c in before if c.get("channel_id") == row.channel_id), before[0] if before else {})
+
+    if invoice_status in ("Open", "Received"):
+        await buyer_fiber().cancel_invoice(row.invoice_hash)
+        await asyncio.sleep(2)
+        confirm = await buyer_fiber().get_invoice(row.invoice_hash)
+        invoice_status = confirm.get("status")
+
+    after = await vendor_fiber().list_channels()
+    after_ch = next((c for c in after if c.get("channel_id") == row.channel_id), after[0] if after else {})
+
+    try:
+        pay = await vendor_fiber().get_payment(row.invoice_hash)
+        payment_status = pay.get("status")
+    except FiberError as exc:
+        payment_status = f"error:{exc}"
+
+    if invoice_status == "Cancelled":
+        row.fiber_status = FiberPaymentStatus.CANCELLED.value
+        row.commercial_status = CommercialStatus.CANCELLED.value
+    elif invoice_status == "Paid":
+        row.fiber_status = FiberPaymentStatus.PAID.value
+        row.commercial_status = CommercialStatus.SETTLED.value
+    else:
+        row.fiber_status = _map_fiber(invoice_status).value
+        row.commercial_status = CommercialStatus.EXPIRED.value
+
+    row.updated_at = _now()
+    before_offered = int(before_ch.get("offered_tlc_balance") or "0x0", 16)
+    after_offered = int(after_ch.get("offered_tlc_balance") or "0x0", 16)
+    pending_after = len(after_ch.get("pending_tlcs") or [])
+    result = {
+        "status": "cleanup_after_deadline",
+        "invoice_status": invoice_status,
+        "payment_status": payment_status,
+        "before_offered_tlc": before_ch.get("offered_tlc_balance"),
+        "after_offered_tlc": after_ch.get("offered_tlc_balance"),
+        "pending_tlc_count_after": pending_after,
+        "capacity_restored": after_offered == 0 and pending_after == 0,
+        "note": (
+            "Invoice Cancelled does not imply immediate outbound capacity; "
+            "Inflight/Committed TLCs may remain until Fiber timelock expiry"
         ),
         "offered_cleared_shannons": before_offered - after_offered,
     }
-    await _event(session, row.id, "cancelled", result)
+    await _event(session, row.id, "cleanup_after_deadline", result)
     await session.commit()
     return result

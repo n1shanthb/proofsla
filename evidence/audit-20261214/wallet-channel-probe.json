@@ -1,0 +1,17 @@
+{
+  "tlc_expiry_hex": "0x1a279d5b021",
+  "tlc_expiry_utc_if_ms_epoch": "2026-12-15T13:12:57.121000+00:00",
+  "now_utc": "2026-12-14T06:01:34.633224+00:00",
+  "vendor_address_present": true,
+  "buyer_address_present": true,
+  "vendor_capacity": {
+    "error": "ckb-cli unavailable or all RPCs failed"
+  },
+  "buyer_capacity": {
+    "error": "ckb-cli unavailable or all RPCs failed"
+  },
+  "vendor_auto_accept": "0x2540be400",
+  "buyer_auto_accept": "0x2540be400",
+  "buyer_pubkey": "037ead909ac9442f776bc168107bce92c3d8c99ee088c20eb1a82402103388a1df",
+  "note": "Second channel: open_channel from vendor with faucet CKB if on-chain capacity sufficient. Do not force-close existing channel. Stuck TLC remains on channel 0x750e35\u2026 until expiry."
+}

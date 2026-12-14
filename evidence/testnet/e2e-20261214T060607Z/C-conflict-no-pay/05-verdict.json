@@ -1,0 +1,13 @@
+{
+  "commitment_id": "8f2cbdcb-9113-4827-b8cb-33c4186e7c93",
+  "verdict": "UNKNOWN",
+  "reasons": [
+    "probe_disagreement"
+  ],
+  "observation_ids": [
+    "497a1e5b-44fd-4fd3-95ee-62102eb40d8b",
+    "948222f4-15f5-427b-bd3f-4cbf611389e0",
+    "c7b0a4cc-5b93-4f81-9c74-afd9e73def6d",
+    "212fa512-ca0d-40e1-8912-e579ea95d9d3"
+  ]
+}

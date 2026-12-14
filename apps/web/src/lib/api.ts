@@ -9,6 +9,8 @@ import type {
   Verdict,
 } from "./types";
 
+import { isRecordedHostMode } from "./runtime";
+
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
 
 export class ApiError extends Error {
@@ -21,10 +23,31 @@ export class ApiError extends Error {
   }
 }
 
+const MUTATION_PREFIXES = [
+  "/commitments",
+  "/observations",
+  "/demo/",
+];
+
+function assertLiveMutationsAllowed(path: string, method: string) {
+  if (!isRecordedHostMode()) return;
+  const m = method.toUpperCase();
+  if (m === "GET" || m === "HEAD") return;
+  // Recorded host must never reach a financial/mutation API.
+  if (MUTATION_PREFIXES.some((p) => path === p || path.startsWith(p + "/") || path.startsWith(p))) {
+    throw new ApiError(
+      403,
+      "Recorded hosting mode: live Fiber mutations are disabled. Use RECORDED EVIDENCE only.",
+    );
+  }
+}
+
 async function request<T>(
   path: string,
   init?: RequestInit & { signal?: AbortSignal },
 ): Promise<T> {
+  const method = init?.method || "GET";
+  assertLiveMutationsAllowed(path, method);
   let res: Response;
   try {
     res = await fetch(`${API_BASE}${path}`, {

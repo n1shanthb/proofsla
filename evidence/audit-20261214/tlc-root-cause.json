@@ -1,0 +1,169 @@
+{
+  "investigated_at": "2026-12-14T06:17:50.902275+00:00",
+  "suspect_invoice_hash_prefix": "0x9e763b343ae277a7\u2026",
+  "commitment": {
+    "id": "d8cce28f-60b0-4bbd-9596-52066c7f3c31",
+    "covered_service": "proofsla-demo",
+    "commercial_status": "CANCELLED",
+    "fiber_status": "CANCELLED",
+    "evidence_verdict": "UNKNOWN",
+    "decision_deadline": "2026-12-13T17:32:54.708032",
+    "origin": "e2e-20261213T143216Z/C-conflict-no-pay (ACTIVE/RECEIVED/UNKNOWN at artifact time)"
+  },
+  "buyer_invoice": {
+    "status": "Cancelled",
+    "keys": [
+      "invoice_address",
+      "invoice",
+      "status"
+    ]
+  },
+  "vendor_payment": {
+    "status": "Failed"
+  },
+  "vendor_channels": [
+    {
+      "channel_id": "0x773d3fd46cec4a9b29e9cca8331ca13b96813eee5898f9d99670d2a9858d511e",
+      "state": "ChannelReady",
+      "local_balance": "0x0",
+      "offered_tlc_balance": "0x0",
+      "received_tlc_balance": "0x0",
+      "pending_tlc_count": 0,
+      "pending_tlcs": [],
+      "tlc_expiry_delta": "0xdbba00"
+    },
+    {
+      "channel_id": "0x51756827e1932aa0656e997a5f1b62bfdb11ae6bf4dc60e53b64593dbe0d1e1f",
+      "state": "ChannelReady",
+      "local_balance": "0x248202200",
+      "offered_tlc_balance": "0x5f5e100",
+      "received_tlc_balance": "0x0",
+      "pending_tlc_count": 1,
+      "pending_tlcs": [
+        {
+          "outgoing": null,
+          "status": {
+            "Outbound": "Committed"
+          },
+          "payment_hash": "0xd56b035678f34b2b\u2026",
+          "amount": "0x5f5e100",
+          "expiry": "0x1a2b4f6e5c9",
+          "received_at": null
+        }
+      ],
+      "tlc_expiry_delta": "0xdbba00"
+    },
+    {
+      "channel_id": "0x750e35d92dfc1a1ef2720fa71a299a50b9e4919ebe20b51c98ef340aa9f48544",
+      "state": "ChannelReady",
+      "local_balance": "0x932622b00",
+      "offered_tlc_balance": "0x5f5e100",
+      "received_tlc_balance": "0x0",
+      "pending_tlc_count": 1,
+      "pending_tlcs": [
+        {
+          "outgoing": null,
+          "status": {
+            "Outbound": "Committed"
+          },
+          "payment_hash": "0xe967bbe562f6af8c\u2026",
+          "amount": "0x5f5e100",
+          "expiry": "0x1a284e48b94",
+          "received_at": null
+        }
+      ],
+      "tlc_expiry_delta": "0xdbba00"
+    }
+  ],
+  "buyer_channels": [
+    {
+      "channel_id": "0x773d3fd46cec4a9b29e9cca8331ca13b96813eee5898f9d99670d2a9858d511e",
+      "state": "ChannelReady",
+      "local_balance": "0x0",
+      "offered_tlc_balance": "0x0",
+      "received_tlc_balance": "0x0",
+      "pending_tlc_count": 0,
+      "pending_tlcs": [],
+      "tlc_expiry_delta": "0xdbba00"
+    },
+    {
+      "channel_id": "0x51756827e1932aa0656e997a5f1b62bfdb11ae6bf4dc60e53b64593dbe0d1e1f",
+      "state": "ChannelReady",
+      "local_balance": "0xbebc200",
+      "offered_tlc_balance": "0x0",
+      "received_tlc_balance": "0x5f5e100",
+      "pending_tlc_count": 1,
+      "pending_tlcs": [
+        {
+          "outgoing": null,
+          "status": {
+            "Inbound": "Committed"
+          },
+          "payment_hash": "0xd56b035678f34b2b\u2026",
+          "amount": "0x5f5e100",
+          "expiry": "0x1a2b4f6e5c9",
+          "received_at": null
+        }
+      ],
+      "tlc_expiry_delta": "0xdbba00"
+    },
+    {
+      "channel_id": "0x750e35d92dfc1a1ef2720fa71a299a50b9e4919ebe20b51c98ef340aa9f48544",
+      "state": "ChannelReady",
+      "local_balance": "0x1dcd6500",
+      "offered_tlc_balance": "0x0",
+      "received_tlc_balance": "0x5f5e100",
+      "pending_tlc_count": 1,
+      "pending_tlcs": [
+        {
+          "outgoing": null,
+          "status": {
+            "Inbound": "Committed"
+          },
+          "payment_hash": "0xe967bbe562f6af8c\u2026",
+          "amount": "0x5f5e100",
+          "expiry": "0x1a284e48b94",
+          "received_at": null
+        }
+      ],
+      "tlc_expiry_delta": "0xdbba00"
+    }
+  ],
+  "node_channel_counts": {
+    "vendor": null,
+    "buyer": null
+  },
+  "open_orphan_invoices": [
+    {
+      "id": "80901c21-4d40-4892-827e-dda90114c352",
+      "commercial_status": "DRAFT",
+      "invoice_status": "Open",
+      "decision_deadline": "2026-12-14T08:44:18.168316"
+    },
+    {
+      "id": "99b89577-8a1b-4371-a5fb-a204e6385de7",
+      "commercial_status": "DRAFT",
+      "invoice_status": "Open",
+      "decision_deadline": "2026-12-14T08:43:06.658998"
+    },
+    {
+      "id": "af37fa65-6a11-44ab-be2f-479d376ac48d",
+      "commercial_status": "DRAFT",
+      "invoice_status": "Open",
+      "decision_deadline": "2026-12-14T08:36:55.898769"
+    },
+    {
+      "id": "0edb14ca-b62e-48a1-b9e0-8b9b28f68410",
+      "commercial_status": "DRAFT",
+      "invoice_status": "Open",
+      "decision_deadline": "2026-12-14T08:35:16.286998"
+    }
+  ],
+  "analysis": {
+    "scenario": "C conflicting evidence left RECEIVED hold; settle correctly rejected",
+    "app_later_cancelled": true,
+    "expected_fiber_behavior": "cancel_invoice can mark invoice Cancelled while offered/Inflight TLC remains until TLC expiry/timelock; outbound liquidity stays blocked",
+    "decision_deadline_passed": true,
+    "safe_cleanup_now": "Past decision_deadline: contractual authorization window closed; hold should be cancelled (already Cancelled in app/Fiber invoice) and capacity awaits TLC expiry \u2014 do not force-close channel"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "results": {
+    "D": "FAIL:POST /commitments/97485d62-9122-4ebb-8ea2-8f1fd51efa00/fund -> 400 {\"detail\":\"insufficient outbound liquidity on all ChannelReady channels; required=100000000; channels=[{'channel_id': '0x773d3fd46cec4a9b', 'local': 0, 'offered': 0, 'pending': 0}, {'channel_id': '0x51756827e1932aa0', 'local': 9800000000, 'offered': 100000000, 'pending': 1}, {'channel_id': '0x750e35d92dfc1a1e', 'local': 39500000000, 'offered': 100000000, 'pending': 1}]; not creating hold invoice\"}"
+  },
+  "evidence": "E:\\proofcla\\evidence\\testnet\\e2e-20261214T061828Z",
+  "network": "public-ckb-testnet",
+  "runtime": "fiber-v0.10.1",
+  "note": "Real Fiber settlement; unit tests are separate under tests/unit"
+}

@@ -1,0 +1,10 @@
+{
+  "status": "cancelled",
+  "before_offered_tlc": "0x5f5e100",
+  "after_offered_tlc": "0x0",
+  "before_local": "0x248202200",
+  "after_local": "0x248202200",
+  "pending_tlc_count_after": 1,
+  "capacity_restored": true,
+  "offered_cleared_shannons": 100000000
+}

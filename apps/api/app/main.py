@@ -10,6 +10,7 @@ from .commitments import (
     activate_coverage,
     authorize_settlement,
     cancel_healthy,
+    cleanup_unresolved_after_deadline,
     create_commitment,
     evaluate_commitment,
     fund_commitment,
@@ -181,6 +182,15 @@ async def api_settle(commitment_id: str, session: AsyncSession = Depends(get_ses
 async def api_cancel(commitment_id: str, session: AsyncSession = Depends(get_session)):
     try:
         return await cancel_healthy(session, commitment_id)
+    except FiberError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/commitments/{commitment_id}/cleanup-expired-hold")
+async def api_cleanup_expired_hold(commitment_id: str, session: AsyncSession = Depends(get_session)):
+    """Cancel unresolved holds only after decision_deadline; report real capacity readback."""
+    try:
+        return await cleanup_unresolved_after_deadline(session, commitment_id)
     except FiberError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 

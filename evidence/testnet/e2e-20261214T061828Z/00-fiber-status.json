@@ -1,0 +1,38 @@
+{
+  "vendor": {
+    "version": "0.10.1",
+    "pubkey": "0391c80d5ae7ee2e58789c95c243680e74c8c0b74dc757ef8c543f0fb14a9ba6e4",
+    "channels": "0x3",
+    "local_balances": [
+      {
+        "channel_id": "0x773d3fd46cec4a9b29e9cca8331ca13b96813eee5898f9d99670d2a9858d511e",
+        "local_balance": "0x0",
+        "offered_tlc_balance": "0x0",
+        "state": {
+          "state_name": "ChannelReady"
+        }
+      },
+      {
+        "channel_id": "0x51756827e1932aa0656e997a5f1b62bfdb11ae6bf4dc60e53b64593dbe0d1e1f",
+        "local_balance": "0x248202200",
+        "offered_tlc_balance": "0x5f5e100",
+        "state": {
+          "state_name": "ChannelReady"
+        }
+      },
+      {
+        "channel_id": "0x750e35d92dfc1a1ef2720fa71a299a50b9e4919ebe20b51c98ef340aa9f48544",
+        "local_balance": "0x932622b00",
+        "offered_tlc_balance": "0x5f5e100",
+        "state": {
+          "state_name": "ChannelReady"
+        }
+      }
+    ]
+  },
+  "buyer": {
+    "version": "0.10.1",
+    "pubkey": "037ead909ac9442f776bc168107bce92c3d8c99ee088c20eb1a82402103388a1df",
+    "channels": "0x3"
+  }
+}

@@ -11,6 +11,7 @@ import {
   SCENARIO_FOLDERS,
   fetchRecordedJson,
 } from "@/lib/recorded";
+import { isRecordedHostMode } from "@/lib/runtime";
 import { Button } from "@/components/ui/Button";
 import { Card, Eyebrow } from "@/components/ui/Card";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -43,6 +44,7 @@ const FLOW = [
 ];
 
 export default function JudgeDemoPage() {
+  const hostedRecorded = isRecordedHostMode();
   const [mode, setMode] = useState<DemoMode>("RECORDED");
   const [scenario, setScenario] = useState<Scenario>("A");
   const [busy, setBusy] = useState(false);
@@ -102,6 +104,10 @@ export default function JudgeDemoPage() {
 
   const runLive = useCallback(async () => {
     if (busy) return;
+    if (hostedRecorded || isRecordedHostMode()) {
+      setError("Live Fiber operations are disabled on the public recorded host. Switch is locked to RECORDED EVIDENCE.");
+      return;
+    }
     setBusy(true);
     setError(null);
     setRecordedSummary(null);
@@ -202,7 +208,7 @@ export default function JudgeDemoPage() {
     } finally {
       setBusy(false);
     }
-  }, [busy, scenario]);
+  }, [busy, scenario, hostedRecorded]);
 
   return (
     <div className="space-y-6">
@@ -210,6 +216,12 @@ export default function JudgeDemoPage() {
         title="Interactive judge demo"
         description="Vendor funds → evidence verifier → buyer confirmation. Animations never imply payment before backend confirmation."
       />
+      {hostedRecorded ? (
+        <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-ink">
+          Public recorded host — sanitized historical testnet evidence only. Live fund/settle/cancel APIs are disabled in
+          this deployment. For live Fiber operations, use the controlled local demo environment.
+        </p>
+      ) : null}
 
       <div className="grid gap-3 md:grid-cols-3">
         <ActorCard icon={Building2} title="Vendor" text="Funds capped rebate as Fiber hold" active={flowProgress >= 1} />
@@ -221,16 +233,23 @@ export default function JudgeDemoPage() {
         <div className="grid md:grid-cols-2">
           <button
             type="button"
-            disabled={busy}
-            onClick={() => setMode("LIVE")}
+            disabled={busy || hostedRecorded}
+            onClick={() => {
+              if (!hostedRecorded) setMode("LIVE");
+            }}
             className={cn(
               "border-b border-border p-5 text-left transition md:border-b-0 md:border-r",
               mode === "LIVE" ? "bg-gradient-to-br from-[#9638e9]/15 to-[#6028e8]/10" : "bg-white hover:bg-primary-soft/20",
+              hostedRecorded && "cursor-not-allowed opacity-60",
             )}
           >
             <StatusBadge tone={mode === "LIVE" ? "good" : "neutral"}>LIVE TESTNET</StatusBadge>
             <h2 className="mt-2 text-lg font-semibold text-ink">Real Fiber operations</h2>
-            <p className="mt-1 text-sm text-muted">Creates holds, probes, settle/cancel against running nodes.</p>
+            <p className="mt-1 text-sm text-muted">
+              {hostedRecorded
+                ? "Disabled on public host — local controlled environment only."
+                : "Creates holds, probes, settle/cancel against running nodes."}
+            </p>
           </button>
           <button
             type="button"

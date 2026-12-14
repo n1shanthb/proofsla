@@ -1,0 +1,14 @@
+{
+  "vendor_address": "ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqghne0ummg3qjgazphcs5d8af73v7ydj4q5unp4p",
+  "buyer_address": "ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq0ztk20zfzzj3mrry9wtt8uaq90p05m0msfqw5d6",
+  "attempts": [
+    {
+      "url": "https://testnet.ckb.dev/rpc",
+      "error": "HTTP Error 403: Forbidden"
+    },
+    {
+      "url": "https://testnet.ckbapp.dev/rpc",
+      "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate (_ssl.c:1006)>"
+    }
+  ]
+}

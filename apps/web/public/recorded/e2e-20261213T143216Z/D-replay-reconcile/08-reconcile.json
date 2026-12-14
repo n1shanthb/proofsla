@@ -1,0 +1,20 @@
+{
+  "commitment_id": "8b885bc9-cc96-4d29-81ae-e3b4483f4536",
+  "commercial_status": "SETTLED",
+  "evidence_verdict": "BREACHED",
+  "fiber_status": "PAID",
+  "invoice_status": "Paid",
+  "payment_status": "Success",
+  "second_payment_created": false,
+  "detail": {
+    "second_payment_created": false,
+    "invoice": {
+      "status": "Paid",
+      "payment_hash": "0x6ebf10ab3dee4d122c7b8d50beda53d51bb5f96c41d839462339466b483d9f83"
+    },
+    "payment": {
+      "status": "Success",
+      "payment_hash": "0x6ebf10ab3dee4d122c7b8d50beda53d51bb5f96c41d839462339466b483d9f83"
+    }
+  }
+}

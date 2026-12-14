@@ -1,0 +1,12 @@
+{
+  "results": {
+    "A": "PASS",
+    "B": "PASS",
+    "C": "PASS",
+    "D": "PASS"
+  },
+  "evidence": "E:\\proofcla\\evidence\\testnet\\e2e-20261213T143216Z",
+  "network": "public-ckb-testnet",
+  "runtime": "fiber-v0.10.1",
+  "note": "Real Fiber settlement; unit tests are separate under tests/unit"
+}

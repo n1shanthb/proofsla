@@ -1,0 +1,26 @@
+[
+  {
+    "probe": "probe-a",
+    "status": 200,
+    "api": 200,
+    "body": "{\"status\":\"accepted\",\"observation_id\":\"bf96a1f7-c519-4650-8367-d3462b524469\"}"
+  },
+  {
+    "probe": "probe-a",
+    "status": 200,
+    "api": 200,
+    "body": "{\"status\":\"accepted\",\"observation_id\":\"2f3f4f66-47ac-431d-8cc6-3c7d0ec86265\"}"
+  },
+  {
+    "probe": "probe-b",
+    "status": 200,
+    "api": 200,
+    "body": "{\"status\":\"accepted\",\"observation_id\":\"5baaf2b5-7e95-4da0-9c16-024c59804273\"}"
+  },
+  {
+    "probe": "probe-b",
+    "status": 200,
+    "api": 200,
+    "body": "{\"status\":\"accepted\",\"observation_id\":\"05b400f5-d1c6-48d3-9ff9-1708f7d67e69\"}"
+  }
+]

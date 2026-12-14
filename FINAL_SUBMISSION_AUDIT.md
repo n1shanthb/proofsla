@@ -3,7 +3,7 @@
 **Audited checkpoint tag:** `audit-20261214` (see latest `git rev-parse audit-20261214^{commit}`)  
 **Audit date:** 2026-12-14 (continued after intentional API restarts)  
 **Deadline:** 2026-12-19 05:29 IST  
-**Overall verdict:** **NOT READY** for first-place submission (unresolved P0 blockers remain).
+**Overall verdict:** **NOT READY** — see `docs/P0_CLOSURE_STATUS.md` for partial P0 progress after `b0c5917`.
 
 ## Executive verdict
 
@@ -62,13 +62,10 @@ Evidence roots:
 
 ### P0 — Submission / correctness blockers
 
-#### P0-1 Live outbound liquidity stuck (blocks fresh Fiber demos)
-- **Location:** Fiber channel `0x750e35d9…`; vendor `offered_tlc_balance=0x5f5e100`; send error max outbound liquidity 0.
-- **Expected:** New hold fund → Received with usable outbound.
-- **Observed:** `fund` fails; live e2e A FAIL (`e2e-20261214T053513Z`).
-- **Repro:** `python scripts/demo/run_e2e.py A` or UI Live demo A while offered TLC pending (~until 2026-12-15 13:12 UTC) or open new channel.
-- **Evidence:** liquidity probe + Fiber status JSON in `evidence/audit-20261214/`.
-- **Remediation:** Wait for TLC expiry **or** open/fund a new testnet channel (faucet CKB only). Do not destroy existing funded evidence.
+#### P0-1 Live outbound liquidity stuck (blocks fresh Fiber demos) — **PARTIALLY CLOSED**
+- **Root cause:** Scenario C hold `d8cce28f` / invoice `0x9e763b…` — invoice Cancelled, payment Inflight→Failed, Committed TLC until timelock (expected Fiber), plus later unresolved RECEIVED C holds awaiting decision deadline.
+- **Progress:** Second channel opened; live A/B/C/D each PASS in same-day runs; channel selection + post-deadline cleanup added. Contiguous A→B→D→C blocked until current RECEIVED deadlines pass.
+- **Evidence:** `docs/P0_CLOSURE_STATUS.md`, `evidence/testnet/e2e-20261214T060430Z`, `e2e-20261214T060607Z`, `evidence/audit-20261214/tlc-root-cause.json`.
 
 #### P0-2 Missing mandatory submission surfaces
 - **Expected:** Hosted product interface + demonstration video + complete submission narrative (audience, PMF, GTM, roadmap, Fiber explanation, team).

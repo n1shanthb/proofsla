@@ -1,0 +1,6 @@
+{
+  "status": "paid",
+  "payment_hash": "0x03f5095bcbeab3ab8e42ce074f2aad13201b5b4b6b74174208e9cd3faa1985cb",
+  "idempotency": "fresh_settle",
+  "second_payment_created": false
+}

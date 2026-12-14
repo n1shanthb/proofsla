@@ -1,0 +1,32 @@
+{
+  "id": "8b885bc9-cc96-4d29-81ae-e3b4483f4536",
+  "vendor_id": "vendor-demo",
+  "buyer_id": "buyer-demo",
+  "covered_endpoint": "http://127.0.0.1:8100/health",
+  "covered_service": "proofsla-demo",
+  "coverage_start": "2026-12-13T14:28:04.269254",
+  "coverage_end": "2026-12-13T16:33:04.269254",
+  "decision_deadline": "2026-12-13T17:33:04.269254",
+  "rebate_amount_shannons": 100000000,
+  "asset": "CKB",
+  "network": "testnet",
+  "policy_version": "availability-v1",
+  "expected_probe_ids": [
+    "probe-a",
+    "probe-b"
+  ],
+  "expected_probe_pubkeys": {
+    "probe-a": "40dfbb25a3b0bec118d904d17f697916f8267d424bf86ef44160c2c7d9e93d7e",
+    "probe-b": "27a0a131ccc8e8f2f3655ae49bb5fe19aeb031c4900cfec4876443f0c2bdbfd8"
+  },
+  "invoice_hash": "0x6ebf10ab3dee4d122c7b8d50beda53d51bb5f96c41d839462339466b483d9f83",
+  "invoice_address": "fibt1000000001pa5fw6y6c5zgfw0pnm6vkfmfu63rujywgvg47v9qfhwcsme0wleckm9esm3xy8avle8l9gf8m5l0yd30tzlzrqh00v7vgskynqytqk79kd8zv6qxldef08p9zjrq07xv3qujayn3md0y4lsd5afg3lpx0267s80jf0vl5jtj02vfc5x0z6lyvtzddz8k37v0hepgml9e8gd2vn2z9z837xtxre47kfjrjlf5vfwyrxljv0tynq2dtpjccy2kxaw8akckk8r8z2xkzgll8tvn9yrp3x4juhvaf8eu7hqun8t75qeppsqzmkgceefy6zdawrhadw267dsv636re35586tq5str0x0g5qva4ds9eylk6lavrm7nwz000g5wqz7vwerr7m935auux0m7zwynmu0ffcp4s8nnl",
+  "commercial_status": "FUNDED",
+  "evidence_verdict": "UNKNOWN",
+  "fiber_status": "RECEIVED",
+  "funding_tx_ref": "0x34d8f088bc0b5e29b4a441655ac9102baae9a3bb2ddac5e70631c4014d9ddbbc00000000",
+  "channel_id": "0x750e35d92dfc1a1ef2720fa71a299a50b9e4919ebe20b51c98ef340aa9f48544",
+  "settlement_attempted": 0,
+  "created_at": "2026-12-13T14:33:04.687844",
+  "updated_at": "2026-12-13T14:33:07.387980"
+}
