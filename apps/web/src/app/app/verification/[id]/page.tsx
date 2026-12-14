@@ -95,7 +95,7 @@ export default function VerificationDetailPage() {
               const list = byProbe.get(probeId) ?? [];
               const latest = list[list.length - 1];
               return (
-                <Card key={probeId} className={latest ? "focus border-[#a78bfa]" : undefined}>
+                <Card key={probeId} focus={!!latest}>
                   <Eyebrow>Demo process · {probeId}</Eyebrow>
                   {latest ? (
                     <>
