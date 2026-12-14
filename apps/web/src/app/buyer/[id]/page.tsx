@@ -8,8 +8,8 @@ import type { Commitment, Verdict } from "@/lib/types";
 import { isPaidRebate, isFundedCoverage } from "@/lib/types";
 import { formatCkb, formatTs } from "@/lib/utils";
 import { Card, Eyebrow } from "@/components/ui/Card";
-import { CommitmentStatusChips } from "@/components/CommitmentStatusChips";
 import { Button } from "@/components/ui/Button";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { ErrorState, LoadingSkeleton } from "@/components/ui/EmptyState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 
@@ -18,6 +18,7 @@ export default function BuyerCommitmentPage() {
   const id = String(params.id);
   const [commitment, setCommitment] = useState<Commitment | null>(null);
   const [verdict, setVerdict] = useState<Verdict | null>(null);
+  const [verifiedAt, setVerifiedAt] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -42,6 +43,7 @@ export default function BuyerCommitmentPage() {
       await api.refresh(id);
       const v = await api.evaluate(id);
       setVerdict(v);
+      setVerifiedAt(new Date().toISOString());
       setCommitment(await api.getCommitment(id));
     } catch (e) {
       setError(e instanceof ApiError ? e.body : "Verification failed");
@@ -55,74 +57,198 @@ export default function BuyerCommitmentPage() {
   if (!commitment) return null;
 
   const c = commitment;
-  const payoutLabel = isPaidRebate(c)
-    ? "Rebate paid"
-    : c.evidence_verdict === "BREACHED"
-      ? "Breach confirmed — settlement may proceed"
-      : isFundedCoverage(c)
-        ? "Funded — awaiting evaluation"
-        : "Not payable yet";
+  const primary = primaryResult(c);
 
   return (
-    <BuyerPageShell>
-      <div className="mx-auto max-w-2xl space-y-6 p-6 md:p-10">
-        <Link href={`/app/commitments/${id}`} className="text-sm font-semibold text-primary hover:underline">
-          ← Vendor detail
-        </Link>
-        <div>
-          <p className="text-xs font-bold uppercase tracking-[0.15em] text-primary">Buyer</p>
-          <h1 className="text-3xl font-bold text-ink">{c.buyer_id}</h1>
-          <p className="text-muted">{formatCkb(c.rebate_amount_shannons)} max rebate · {c.covered_service}</p>
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="Buyer certificate"
+        title="Your service commitment"
+        description="Independently verifiable financial commitment — claims follow backend Fiber and evidence state."
+        actions={
+          <Button variant="secondary" href={`/app/verification/${c.id}`}>
+            Inspect proof
+          </Button>
+        }
+      />
+
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(280px,1fr)]">
+        <div className="space-y-4">
+          <Card focus className="psla-hero">
+            <Eyebrow>
+              {c.covered_service} · {c.vendor_id}
+            </Eyebrow>
+            <p className="mt-2 text-[40px] font-bold tracking-[-1.5px] text-ink">
+              {formatCkb(c.rebate_amount_shannons)}
+            </p>
+            <div className="mt-2 flex flex-wrap items-center gap-3">
+              <p className="text-sm text-muted">Capped contractual rebate</p>
+              <StatusBadge tone={primary.tone}>{primary.label}</StatusBadge>
+            </div>
+            <div className="mt-5 h-px bg-border" />
+            <h2 className="mt-5 text-xl font-semibold text-ink">{primary.headline}</h2>
+            <p className="mt-2 text-sm text-muted">{primary.detail}</p>
+            <div className="mt-5 psla-detail-grid">
+              <div>
+                <span>Coverage period</span>
+                <strong>
+                  {formatTs(c.coverage_start)} → {formatTs(c.coverage_end)}
+                </strong>
+              </div>
+              <div>
+                <span>Contractual trigger</span>
+                <strong>availability-v1 breach (signed probes)</strong>
+              </div>
+              <div>
+                <span>Settlement authority</span>
+                <strong>Designated verifier (scoped preimage)</strong>
+              </div>
+              <div>
+                <span>Buyer identity</span>
+                <strong>{c.buyer_id}</strong>
+              </div>
+            </div>
+          </Card>
+
+          <Card>
+            <h2 className="text-lg font-semibold text-ink">What happens if service fails?</h2>
+            <ul className="mt-4">
+              <TimelineItem done={isFundedCoverage(c) || isPaidRebate(c) || c.fiber_status === "CANCELLED"} title="Funding verified" detail="Receiver reports Received" />
+              <TimelineItem
+                done={c.evidence_verdict !== "UNKNOWN" || isPaidRebate(c)}
+                title="Contractual condition evaluated"
+                detail="Signed evidence required"
+              />
+              <TimelineItem
+                done={isPaidRebate(c)}
+                title="Compensation confirmed"
+                detail="Read back receiver Paid"
+              />
+            </ul>
+          </Card>
         </div>
 
-        <Card focus>
-          <Eyebrow>Payout status</Eyebrow>
-          <p className="mt-2 text-lg font-semibold text-ink">{payoutLabel}</p>
-          <div className="mt-4">
-            <CommitmentStatusChips commitment={c} />
-          </div>
-          {isPaidRebate(c) ? (
-            <p className="mt-3 text-sm text-muted">
-              Fiber reports PAID with commercial SETTLED — see{" "}
-              <Link href={`/app/settlements/${c.id}`} className="text-primary hover:underline">
-                settlement receipt
-              </Link>
-              .
-            </p>
-          ) : null}
-        </Card>
-
-        <Card>
-          <Eyebrow>Verify coverage</Eyebrow>
-          <p className="mt-2 text-sm text-muted">
-            Refreshes Fiber readback and re-evaluates signed demo probe evidence within the decision window.
-          </p>
-          <Button className="mt-4" disabled={busy} onClick={verify}>
-            {busy ? "Verifying…" : "Verify"}
-          </Button>
-          {verdict ? (
-            <div className="mt-4 rounded-lg bg-primary-soft/40 p-3 text-sm">
-              <StatusBadge tone={verdict.verdict === "BREACHED" ? "bad" : verdict.verdict === "HEALTHY" ? "good" : "warn"}>
-                {verdict.verdict}
-              </StatusBadge>
-              <ul className="mt-2 list-inside list-disc text-muted">
+        <div className="space-y-4 lg:sticky lg:top-24 lg:self-start">
+          <Card>
+            <Eyebrow>Verification summary</Eyebrow>
+            <div className="mt-3 space-y-2 text-sm text-muted">
+              <p>
+                Fiber: <strong className="text-ink">{c.fiber_status}</strong>
+              </p>
+              <p>
+                Commercial: <strong className="text-ink">{c.commercial_status}</strong>
+              </p>
+              <p>
+                Evidence: <strong className="text-ink">{verdict?.verdict ?? c.evidence_verdict}</strong>
+              </p>
+              <p>
+                Verified at:{" "}
+                <strong className="text-ink">{verifiedAt ? formatTs(verifiedAt) : "Not run this session"}</strong>
+              </p>
+            </div>
+            {verdict?.reasons?.length ? (
+              <ul className="mt-3 list-inside list-disc text-sm text-muted">
                 {verdict.reasons.map((r) => (
                   <li key={r}>{r}</li>
                 ))}
               </ul>
+            ) : null}
+            <div className="mt-5">
+              <Button disabled={busy} onClick={verify}>
+                {busy ? "Verifying…" : "Verify commitment →"}
+              </Button>
             </div>
-          ) : null}
-          {error ? <p className="mt-2 text-sm text-danger">{error}</p> : null}
-        </Card>
-
-        <p className="text-xs text-muted">Decision deadline {formatTs(c.decision_deadline)} · testnet only</p>
+            {error ? <p className="mt-2 text-sm text-danger">{error}</p> : null}
+            <p className="mt-4 text-xs text-muted">
+              Cached UI state is not live network state. Verify refreshes Fiber and re-evaluates stored observations.
+            </p>
+            {isPaidRebate(c) ? (
+              <div className="mt-4">
+                <Link href={`/app/settlements/${c.id}`} className="text-sm font-semibold text-primary hover:underline">
+                  Open settlement receipt →
+                </Link>
+              </div>
+            ) : null}
+          </Card>
+          <Card>
+            <Eyebrow>Technical breakdown</Eyebrow>
+            <div className="mt-3 space-y-1.5 text-xs text-muted">
+              <p>Commercial · {c.commercial_status}</p>
+              <p>Fiber · {c.fiber_status}</p>
+              <p>Evidence · {c.evidence_verdict}</p>
+              <p>Decision deadline · {formatTs(c.decision_deadline)}</p>
+            </div>
+          </Card>
+        </div>
       </div>
-    </BuyerPageShell>
+    </div>
   );
 }
 
-function BuyerPageShell({ children }: { children: React.ReactNode }) {
+function primaryResult(c: Commitment): {
+  label: string;
+  tone: "good" | "warn" | "bad" | "soft";
+  headline: string;
+  detail: string;
+} {
+  if (isPaidRebate(c)) {
+    return {
+      label: "Compensation paid",
+      tone: "good",
+      headline: "Rebate confirmed by receiver Paid.",
+      detail: "Fiber PAID with commercial SETTLED. Open the settlement receipt for identifiers.",
+    };
+  }
+  if (c.fiber_status === "CANCELLED" || c.commercial_status === "CANCELLED") {
+    return {
+      label: "Healthy cancellation",
+      tone: "soft",
+      headline: "Hold cancelled after healthy evidence.",
+      detail: "Capacity restoration requires cancel response readback — not assumed from expiry alone.",
+    };
+  }
+  if (c.commercial_status === "UNRESOLVED") {
+    return {
+      label: "Unresolved evidence",
+      tone: "warn",
+      headline: "Outcome remains unresolved.",
+      detail: "Conflicting, stale, or incomplete evidence never authorizes settlement.",
+    };
+  }
+  if (c.evidence_verdict === "BREACHED") {
+    return {
+      label: "Qualifying breach",
+      tone: "bad",
+      headline: "Policy reports a qualifying breach.",
+      detail: "Compensation follows settlement authorization and receiver Paid confirmation.",
+    };
+  }
+  if (isFundedCoverage(c)) {
+    return {
+      label: "Funded coverage",
+      tone: "good",
+      headline: "Backed before service begins.",
+      detail: "Conditional payment is held at the receiving node. It is not a completed payout.",
+    };
+  }
+  return {
+    label: "Funding not established",
+    tone: "warn",
+    headline: "Funding is not yet established.",
+    detail: "Open invoices are not funded coverage. Wait for Fiber Received.",
+  };
+}
+
+function TimelineItem({ done, title, detail }: { done: boolean; title: string; detail: string }) {
   return (
-    <main className="min-h-screen bg-[radial-gradient(ellipse_at_80%_0,#e8e4ff_0,transparent_48%),#f5f4fc]">{children}</main>
+    <li className="relative border-l-2 border-[#ddd6fe] pb-5 pl-[18px] last:border-transparent last:pb-0">
+      <span
+        className={`absolute -left-[9px] top-1 h-3 w-3 rounded-full border-[3px] border-white ${
+          done ? "bg-success" : "bg-[#a78bfa]"
+        }`}
+      />
+      <p className="text-sm font-semibold text-ink">{title}</p>
+      <p className="text-xs text-muted">{detail}</p>
+    </li>
   );
 }
