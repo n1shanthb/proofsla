@@ -1,7 +1,7 @@
 # ProofSLA — Final Submission Readiness Audit
 
-**Audited checkpoint commit:** `15dc881`  
-**Tag:** `audit-20261214`  
+**Audited checkpoint:** `c25322f` (tag `audit-20261214`)  
+**Audit package body:** `15dc881`  
 **Prior remediations in this audit:** `8a36f88`, `a84bcdd`, `f2a02ef`  
 **Audit date:** 2026-12-14  
 **Deadline:** 2026-12-19 05:29 IST  
