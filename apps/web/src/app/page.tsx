@@ -2,337 +2,231 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
-  Ban,
   Building2,
   CheckCircle2,
   FileSearch,
-  Gauge,
   Lock,
   Scale,
   Shield,
-  Timer,
   Wallet,
 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { Card, Eyebrow } from "@/components/ui/Card";
 
 export default function LandingPage() {
   return (
-    <div className="min-h-screen bg-[var(--psla-surface)]">
-      <div className="psla-hero">
-        <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
-          <Image src="/brand/wordmark.svg" alt="ProofSLA" width={160} height={34} priority />
-          <div className="flex items-center gap-3">
-            <Button href="/demo" variant="secondary">
-              Judge demo
+    <div className="min-h-screen bg-canvas">
+      <div className="psla-hero border-b border-border">
+        <header className="mx-auto flex max-w-[1180px] items-center justify-between px-6 py-7">
+          <Image src="/brand/wordmark.svg" alt="ProofSLA" width={176} height={36} priority />
+          <div className="flex items-center gap-4">
+            <Link href="#how" className="hidden text-sm font-semibold text-muted hover:text-ink sm:inline">
+              How it works
+            </Link>
+            <Button href="/app" variant="secondary">
+              Open workspace
             </Button>
-            <Button href="/app">Open console</Button>
           </div>
         </header>
 
-        <main className="mx-auto max-w-6xl px-6 pb-16 pt-10">
-          <div className="grid items-center gap-12 lg:grid-cols-2">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">
-                CKB testnet · Fiber v0.10.1
-              </p>
-              <h1 className="mt-4 text-4xl font-bold tracking-tight text-ink md:text-5xl">
-                Performance promises,
-                <span className="block bg-gradient-to-r from-[#9638e9] to-[#6028e8] bg-clip-text text-transparent">
-                  backed by money.
-                </span>
-              </h1>
-              <p className="mt-5 max-w-xl text-lg text-muted">
-                Give enterprise customers independently verifiable, financially backed service commitments. When a
-                qualifying service failure occurs, compensation follows the agreed evidence rather than another support
-                ticket.
-              </p>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <Button href="/demo">
-                  Explore live demo
-                  <ArrowRight size={18} />
-                </Button>
-                <Button href="#how-it-works" variant="secondary">
-                  How it works
-                </Button>
-              </div>
-              <p className="mt-8 max-w-xl rounded-lg border border-warning/30 bg-warning-bg/50 px-4 py-3 text-sm text-warning">
-                Research prototype on public CKB testnet only. Not insurance, not a regulated guarantee, and not
-                production financial infrastructure. Free testnet assets only.
-              </p>
+        <section className="mx-auto grid max-w-[1180px] items-center gap-12 px-6 pb-16 pt-10 lg:grid-cols-2 lg:gap-16 lg:pb-20 lg:pt-14">
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-[1.4px] text-primary">
+              Commercial trust for digital services
+            </p>
+            <h1 className="mt-4 text-4xl font-bold leading-[1.1] tracking-[-2px] text-ink sm:text-5xl lg:text-[56px] lg:tracking-[-2.5px]">
+              Performance promises,
+              <span className="block text-primary">backed by money.</span>
+            </h1>
+            <p className="mt-5 max-w-xl text-lg text-muted sm:text-xl">
+              Give enterprise customers independently verifiable, financially backed service commitments. When a
+              qualifying service failure occurs, compensation follows the agreed evidence rather than another support
+              ticket.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Button href="/demo">
+                Explore live demo
+                <ArrowRight size={18} />
+              </Button>
+              <Button href="#how" variant="secondary">
+                How it works
+              </Button>
             </div>
-            <div className="relative rounded-large border border-border bg-white/80 p-8 shadow-card">
-              <Image
-                src="/brand/logo.svg"
-                alt=""
-                width={200}
-                height={200}
-                className="mx-auto w-full max-w-[200px]"
-              />
-              <ul className="mt-6 space-y-4">
-                <Feature
-                  icon={Wallet}
-                  title="Funded before delivery"
-                  text="Coverage is shown as funded only after Fiber reports Received."
-                />
-                <Feature
-                  icon={Shield}
-                  title="Evidence-bound settlement"
-                  text="Conflicting or stale probes never trigger payment."
-                />
-                <Feature
-                  icon={Scale}
-                  title="Commercial lifecycle"
-                  text="Separate commercial, evidence, and Fiber payment state — never collapsed."
-                />
-              </ul>
-            </div>
+            <p className="mt-6 max-w-lg text-xs leading-relaxed text-muted">
+              Research prototype on public CKB testnet only. Not insurance, not a regulated guarantee, and not production
+              financial infrastructure.
+            </p>
           </div>
-        </main>
+
+          <Card focus className="relative overflow-hidden psla-hero">
+            <div className="absolute -right-8 -top-8 opacity-20">
+              <Image src="/brand/logo.svg" alt="" width={160} height={160} />
+            </div>
+            <Eyebrow>Funded service commitment</Eyebrow>
+            <h2 className="mt-2 text-xl font-bold text-ink">Inference API · Availability</h2>
+            <p className="mt-4 text-[30px] font-bold tracking-[-1px] text-ink">Capped rebate held</p>
+            <p className="text-sm text-muted">Vendor funds before coverage — Open is not funded</p>
+            <div className="mt-6 space-y-3">
+              <FlowStep n="1" title="Vendor funding" text="Fiber hold invoice → Received readback" />
+              <FlowStep n="2" title="Independent evidence" text="Two signed demo probes · availability-v1" />
+              <FlowStep n="3" title="Conditional compensation" text="Breach settles · healthy cancels hold" />
+              <FlowStep n="4" title="Buyer-confirmed receipt" text="Receiver Paid readback, not UI optimism" />
+            </div>
+          </Card>
+        </section>
       </div>
 
-      <section className="border-t border-border bg-white py-16">
-        <div className="mx-auto max-w-6xl px-6">
+      <section className="border-b border-border bg-white py-16">
+        <div className="mx-auto max-w-[1180px] px-6">
           <Eyebrow>The problem</Eyebrow>
-          <h2 className="mt-2 max-w-2xl text-3xl font-bold text-ink">
-            Traditional SLA compensation rarely reaches the buyer.
+          <h2 className="mt-2 text-2xl font-bold tracking-[-0.5px] text-ink sm:text-[28px]">
+            Traditional SLA credits vs ProofSLA
           </h2>
-          <p className="mt-4 max-w-2xl text-muted">
-            Enterprise SLAs often depend on vendor-controlled tickets, opaque monitoring, and discretionary credits.
-            Buyers cannot independently verify whether a failure qualified, and vendors cannot prove funds were reserved
-            before service began.
-          </p>
-          <div className="mt-10 grid gap-6 md:grid-cols-3">
-            <ProblemCard
-              title="After-the-fact credits"
-              text="Compensation is negotiated after an outage, not reserved when the commitment is made."
-            />
-            <ProblemCard
-              title="Self-reported evidence"
-              text="Monitoring is controlled by the same party that decides whether a rebate is owed."
-            />
-            <ProblemCard
-              title="No financial readback"
-              text="Buyers lack a machine-checkable record that funds moved according to the contract."
-            />
+          <div className="mt-8 grid gap-4 md:grid-cols-2">
+            <Card className="bg-[#faf9ff]">
+              <h3 className="font-semibold text-ink">Traditional SLA</h3>
+              <ul className="mt-4 space-y-3 text-sm text-muted">
+                <li>After-the-fact discretionary credits</li>
+                <li>Vendor-controlled tickets and monitoring</li>
+                <li>No machine-checkable funding before service</li>
+              </ul>
+            </Card>
+            <Card focus>
+              <h3 className="font-semibold text-ink">ProofSLA</h3>
+              <ul className="mt-4 space-y-3 text-sm text-ink">
+                <li className="flex gap-2">
+                  <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-success" />
+                  Rebate reserved before coverage begins
+                </li>
+                <li className="flex gap-2">
+                  <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-success" />
+                  Signed evidence + deterministic policy
+                </li>
+                <li className="flex gap-2">
+                  <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-success" />
+                  Receiver-confirmed Fiber settlement readback
+                </li>
+              </ul>
+            </Card>
           </div>
         </div>
       </section>
 
-      <section id="how-it-works" className="border-t border-border py-16">
-        <div className="mx-auto max-w-6xl px-6">
-          <Eyebrow>How it works</Eyebrow>
-          <h2 className="mt-2 max-w-2xl text-3xl font-bold text-ink">
-            Funded commitments, independent evidence, conditional settlement.
-          </h2>
-          <div className="mt-10 grid gap-6 md:grid-cols-3">
-            <StepCard
-              n="01"
-              icon={Lock}
-              title="Funded before service begins"
-              text="The vendor creates a Fiber hold invoice for a capped rebate. Coverage is marked funded only after a Received readback — Open is not enough."
-            />
-            <StepCard
-              n="02"
-              icon={FileSearch}
-              title="Independent evidence"
-              text="Demonstration probes produce signed observations against the covered endpoint. Policy evaluation decides breach, healthy, or unresolved — never a silent success."
-            />
-            <StepCard
-              n="03"
-              icon={CheckCircle2}
-              title="Conditional settlement"
-              text="A valid breach can authorize settlement to the buyer. A healthy window cancels the hold. Conflicting evidence stays unresolved without payment."
-            />
+      <section id="how" className="border-b border-border py-16">
+        <div className="mx-auto max-w-[1180px] px-6">
+          <Eyebrow>Workflow</Eyebrow>
+          <h2 className="mt-2 text-2xl font-bold text-ink sm:text-[28px]">One promise. Three verifiable steps.</h2>
+          <div className="mt-8 grid gap-4 md:grid-cols-3">
+            <StepCard icon={Lock} n="01" title="Commit funds" text="Reserve a specific rebate as a Fiber hold before coverage." />
+            <StepCard icon={FileSearch} n="02" title="Evaluate evidence" text="Apply an agreed deterministic policy to signed observations." />
+            <StepCard icon={Wallet} n="03" title="Confirm compensation" text="Settle on breach, cancel on healthy — confirm with receiver Paid." />
           </div>
         </div>
       </section>
 
-      <section className="border-t border-border bg-white py-16">
-        <div className="mx-auto max-w-6xl px-6">
-          <Eyebrow>Product workflow</Eyebrow>
-          <h2 className="mt-2 text-3xl font-bold text-ink">From agreement to receipt.</h2>
-          <ol className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-            {[
-              "Create commitment with coverage window and rebate amount",
-              "Fund the hold and confirm Fiber Received",
-              "Activate coverage; collect signed probe observations",
-              "Evaluate policy → settle, cancel, or leave unresolved",
-            ].map((label, i) => (
-              <li key={label} className="rounded-xl border border-border bg-[var(--psla-surface)] p-5">
-                <p className="text-xs font-bold uppercase tracking-wider text-primary">Step {i + 1}</p>
-                <p className="mt-2 text-sm font-medium text-ink">{label}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      <section className="border-t border-border py-16">
-        <div className="mx-auto max-w-6xl px-6">
-          <Eyebrow>Who it is for</Eyebrow>
-          <h2 className="mt-2 max-w-2xl text-3xl font-bold text-ink">
-            Built for AI infrastructure providers and their enterprise buyers.
-          </h2>
-          <div className="mt-8 grid gap-6 md:grid-cols-2">
-            <AudienceCard
-              icon={Building2}
-              title="Vendors"
-              text="US and European inference, API, and data-plane operators who need commercially credible, financially reserved SLAs without discretionary credit theater."
-            />
-            <AudienceCard
-              icon={Scale}
-              title="Buyers"
-              text="Enterprise customers who need to see what is covered, whether funds are held, which condition triggers payment, and whether compensation was actually received."
-            />
+      <section className="border-b border-border bg-white py-16">
+        <div className="mx-auto max-w-[1180px] px-6">
+          <Eyebrow>Enterprise use</Eyebrow>
+          <h2 className="mt-2 text-2xl font-bold text-ink">Built for AI infrastructure commercial teams</h2>
+          <div className="mt-8 grid gap-4 md:grid-cols-2">
+            <Card>
+              <Building2 className="text-primary" size={22} />
+              <h3 className="mt-3 text-lg font-semibold">Vendors</h3>
+              <p className="mt-2 text-sm text-muted">
+                US and European inference and API providers who need financially reserved SLAs without discretionary credit theater.
+              </p>
+            </Card>
+            <Card>
+              <Scale className="text-primary" size={22} />
+              <h3 className="mt-3 text-lg font-semibold">Buyers</h3>
+              <p className="mt-2 text-sm text-muted">
+                Enterprise customers who need to see coverage, funding, trigger conditions, release authority, and actual receipt.
+              </p>
+            </Card>
           </div>
         </div>
       </section>
 
-      <section className="border-t border-border bg-white py-16">
-        <div className="mx-auto max-w-6xl px-6">
-          <Eyebrow>Testnet limitations</Eyebrow>
-          <h2 className="mt-2 text-3xl font-bold text-ink">Transparent about what this is — and is not.</h2>
-          <ul className="mt-8 grid gap-4 md:grid-cols-2">
-            <LimitItem
-              icon={Ban}
-              text="Public CKB testnet only. Mainnet is disabled. Free faucet assets; no production money movement."
-            />
-            <LimitItem
-              icon={Timer}
-              text="Demonstration probe processes, not independent commercial monitoring organizations."
-            />
-            <LimitItem
-              icon={Shield}
-              text="No claim of existing customers, audited security, validated revenue, or production insurance."
-            />
-            <LimitItem
-              icon={Gauge}
-              text="Availability-v1 policy today. Latency, throughput, and data freshness are planned expansions — not shipped."
-            />
-          </ul>
-        </div>
-      </section>
-
-      <section className="border-t border-border py-16">
-        <div className="mx-auto max-w-6xl px-6 text-center">
-          <h2 className="text-3xl font-bold text-ink">See the lifecycle on live Fiber testnet.</h2>
-          <p className="mx-auto mt-3 max-w-xl text-muted">
-            Run contractual breach, healthy cancel, conflicting evidence, and replay reconciliation — or inspect recorded
-            testnet evidence when nodes are offline.
-          </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Button href="/demo">
-              Explore live demo
-              <ArrowRight size={18} />
-            </Button>
-            <Button href="/app" variant="secondary">
-              Open vendor console
-            </Button>
+      <section className="border-b border-border py-16">
+        <div className="mx-auto max-w-[1180px] px-6">
+          <div className="grid items-center gap-8 lg:grid-cols-2">
+            <div>
+              <Eyebrow>Fiber integration</Eyebrow>
+              <h2 className="mt-2 text-2xl font-bold text-ink">Hold invoices on public CKB testnet</h2>
+              <p className="mt-3 text-muted">
+                ProofSLA uses Fiber v0.10.1 hold invoices. Coverage is funded only after Received. Settlement releases a
+                verifier-controlled preimage. Healthy windows cancel the hold and restore capacity when readback confirms.
+              </p>
+              <ul className="mt-4 space-y-2 text-sm text-muted">
+                <li className="flex gap-2">
+                  <Shield size={16} className="mt-0.5 text-primary" /> Mainnet disabled in application config
+                </li>
+                <li className="flex gap-2">
+                  <Shield size={16} className="mt-0.5 text-primary" /> Demo probes are not commercial monitors
+                </li>
+                <li className="flex gap-2">
+                  <Shield size={16} className="mt-0.5 text-primary" /> Latency / throughput policies are planned expansions
+                </li>
+              </ul>
+            </div>
+            <Card className="psla-hero">
+              <Eyebrow>Interactive demo</Eyebrow>
+              <h3 className="mt-2 text-xl font-bold text-ink">See breach, healthy, conflict, and replay</h3>
+              <p className="mt-2 text-sm text-muted">
+                Live testnet operations or recorded evidence — modes stay explicitly separated.
+              </p>
+              <div className="mt-6">
+                <Button href="/demo">
+                  Open judge demo
+                  <ArrowRight size={18} />
+                </Button>
+              </div>
+            </Card>
           </div>
-          <p className="mt-6 text-sm text-muted">
-            Prefer a buyer view? Open any commitment from the console, or go to{" "}
-            <Link href="/app/commitments" className="font-medium text-primary hover:underline">
-              Commitments
-            </Link>
-            .
-          </p>
         </div>
       </section>
 
-      <footer className="border-t border-border bg-white/60 py-8 text-center text-sm text-muted">
-        ProofSLA · testnet research · demonstration probes are not independent commercial monitors
+      <footer className="mx-auto max-w-[1180px] px-6 py-8 text-center text-xs text-muted">
+        ProofSLA · testnet research prototype · demonstration probes are not independent commercial monitors · no
+        fabricated customers or audited claims
       </footer>
     </div>
   );
 }
 
-function Eyebrow({ children }: { children: React.ReactNode }) {
-  return <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">{children}</p>;
-}
-
-function Feature({
-  icon: Icon,
-  title,
-  text,
-}: {
-  icon: React.ComponentType<{ size?: number; className?: string }>;
-  title: string;
-  text: string;
-}) {
+function FlowStep({ n, title, text }: { n: string; title: string; text: string }) {
   return (
-    <li className="flex gap-3">
-      <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-        <Icon size={18} />
+    <div className="flex gap-3 rounded-xl border border-border bg-white/80 px-3 py-2.5">
+      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary-soft text-xs font-bold text-primary">
+        {n}
       </span>
       <div>
-        <p className="font-semibold text-ink">{title}</p>
-        <p className="text-sm text-muted">{text}</p>
+        <p className="text-sm font-semibold text-ink">{title}</p>
+        <p className="text-xs text-muted">{text}</p>
       </div>
-    </li>
-  );
-}
-
-function ProblemCard({ title, text }: { title: string; text: string }) {
-  return (
-    <div className="rounded-xl border border-border bg-[var(--psla-surface)] p-5">
-      <h3 className="font-semibold text-ink">{title}</h3>
-      <p className="mt-2 text-sm text-muted">{text}</p>
     </div>
   );
 }
 
 function StepCard({
-  n,
   icon: Icon,
+  n,
   title,
   text,
 }: {
-  n: string;
   icon: React.ComponentType<{ size?: number; className?: string }>;
+  n: string;
   title: string;
   text: string;
 }) {
   return (
-    <div className="rounded-xl border border-border bg-white p-6 shadow-card">
+    <Card>
       <div className="flex items-center justify-between">
-        <span className="text-xs font-bold text-primary">{n}</span>
+        <span className="text-[11px] font-bold text-primary">{n}</span>
         <Icon size={20} className="text-primary" />
       </div>
       <h3 className="mt-4 font-semibold text-ink">{title}</h3>
       <p className="mt-2 text-sm text-muted">{text}</p>
-    </div>
-  );
-}
-
-function AudienceCard({
-  icon: Icon,
-  title,
-  text,
-}: {
-  icon: React.ComponentType<{ size?: number; className?: string }>;
-  title: string;
-  text: string;
-}) {
-  return (
-    <div className="rounded-xl border border-border bg-white p-6 shadow-card">
-      <Icon size={22} className="text-primary" />
-      <h3 className="mt-3 text-lg font-semibold text-ink">{title}</h3>
-      <p className="mt-2 text-sm text-muted">{text}</p>
-    </div>
-  );
-}
-
-function LimitItem({
-  icon: Icon,
-  text,
-}: {
-  icon: React.ComponentType<{ size?: number; className?: string }>;
-  text: string;
-}) {
-  return (
-    <li className="flex gap-3 rounded-xl border border-border bg-[var(--psla-surface)] p-4">
-      <Icon size={18} className="mt-0.5 shrink-0 text-muted" />
-      <p className="text-sm text-ink">{text}</p>
-    </li>
+    </Card>
   );
 }
