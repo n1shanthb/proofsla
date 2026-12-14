@@ -5,7 +5,12 @@ import Link from "next/link";
 import { Building2, Scale, ShieldCheck } from "lucide-react";
 import { api, ApiError } from "@/lib/api";
 import { isFundedCoverage, isPaidRebate } from "@/lib/types";
-import { DEFAULT_RECORDED_RUN, SCENARIO_FOLDERS, fetchRecordedJson } from "@/lib/recorded";
+import {
+  DEFAULT_RECORDED_RUN,
+  SCENARIO_FINAL_FILES,
+  SCENARIO_FOLDERS,
+  fetchRecordedJson,
+} from "@/lib/recorded";
 import { Button } from "@/components/ui/Button";
 import { Card, Eyebrow } from "@/components/ui/Card";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -71,8 +76,9 @@ export default function JudgeDemoPage() {
       setRecordedSummary(summary);
       setSteps((s) => s.map((x, i) => (i === 0 ? { ...x, state: "done" } : i === 1 ? { ...x, state: "running" } : x)));
       const created = await fetchRecordedJson<{ id?: string }>(DEFAULT_RECORDED_RUN, `${folder}/01-created.json`);
-      const final = await fetchRecordedJson(DEFAULT_RECORDED_RUN, `${folder}/07-final.json`).catch(() =>
-        fetchRecordedJson(DEFAULT_RECORDED_RUN, `${folder}/09-final.json`),
+      const final = await fetchRecordedJson(
+        DEFAULT_RECORDED_RUN,
+        `${folder}/${SCENARIO_FINAL_FILES[scenario]}`,
       );
       const id = created.id ?? null;
       setCommitmentId(id);

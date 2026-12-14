@@ -1,19 +1,19 @@
 # ProofSLA — Final Submission Readiness Audit
 
-**Audited checkpoint tag:** `audit-20261214` (`git rev-parse audit-20261214^{}`)  
-**Audit package commit:** `15dc881` (+ follow-up hash pins)  
-**Prior remediations in this audit:** `8a36f88`, `a84bcdd`, `f2a02ef`  
-**Audit date:** 2026-12-14  
+**Audited checkpoint tag:** `audit-20261214` (see latest `git rev-parse audit-20261214^{commit}`)  
+**Audit date:** 2026-12-14 (continued after intentional API restarts)  
 **Deadline:** 2026-12-19 05:29 IST  
 **Overall verdict:** **NOT READY** for first-place submission (unresolved P0 blockers remain).
 
 ## Executive verdict
 
-ProofSLA has a real public-CKB-testnet Fiber v0.10.1 integration, a working modular monolith (FastAPI + Next.js), recorded judge demo A–D, and prior live e2e A–D evidence from 2026-12-13. It is **not** submission-ready today because:
+ProofSLA has a real public-CKB-testnet Fiber v0.10.1 integration, a working modular monolith (FastAPI + Next.js), **browser-verified recorded judge demo A–D**, restart-safe payment reconciliation, and prior live e2e A–D evidence from 2026-12-13. It is **not** submission-ready today because:
 
-1. Live outbound Fiber liquidity is blocked by a stuck offered/Inflight TLC (fresh live A–D **FAIL**).
+1. Live outbound Fiber liquidity is blocked by a stuck offered/Inflight TLC (fresh live A–D **FAIL**; UI correctly surfaces the error).
 2. Mandatory hackathon materials are incomplete (hosted UI, demo video, formal submission narrative pack / CKBoost quests).
 3. Public hosting of the mutation API would expose unauthenticated settle/fund endpoints.
+
+**Note:** Uvicorn `exit_code=4294967295` during the audit = intentional maintenance restarts while loading fixes — **not** runtime defects. See `docs/audit/CONTINUATION_20261214.md`.
 
 Internal judge scorecard (1–5, **not** the official rubric): see § Judging scorecard.
 
@@ -25,7 +25,7 @@ Internal judge scorecard (1–5, **not** the official rubric): see § Judging sc
 | `60752d3` | Full backend lifecycle + scripted e2e A–D |
 | `f19cbc6`…`ab9c082` | Phase 3 / 3.1 Gradient Tech frontend |
 | `e0e56a8` | Windows Fiber RPC → `testnet.ckb.dev` |
-| Audit remediations | Historical verdict freeze; capacity label fix; settle replay after deadline; refuse fund while offered_tlc > 0 |
+| Audit remediations | Verdict freeze; capacity labels; settle replay; offered_tlc fund gate; Paid-over-EXPIRED heal; recorded D final path |
 
 ## Environment verified
 
@@ -43,12 +43,14 @@ Internal judge scorecard (1–5, **not** the official rubric): see § Judging sc
 
 ## Scenario results (this audit)
 
-| Scenario | Browser live | Scripted live (today) | Recorded | Prior live (2026-12-13) |
+| Scenario | Browser live | Scripted live (today) | Browser recorded | Prior live (2026-12-13) |
 |---|---|---|---|---|
-| A Qualifying breach | **NOT COMPLETED** (liquidity) | **FAIL** insufficient outbound | **PASS** (UI load) | PASS |
-| B Healthy cancel | **NOT COMPLETED** | blocked | UNVERIFIED this session (artifact exists) | PASS |
-| C Conflict UNKNOWN | **NOT COMPLETED** | blocked | UNVERIFIED this session | PASS |
-| D Replay reconcile | Partial via API on prior SETTLED | API replay **PASS** after fix | PASS load | PASS |
+| A Qualifying breach | **FAIL** (liquidity; error shown) | **FAIL** insufficient outbound | **PASS** | PASS |
+| B Healthy cancel | blocked | blocked | **PASS** | PASS |
+| C Conflict UNKNOWN | blocked | blocked | **PASS** | PASS |
+| D Replay reconcile | API on prior SETTLED **PASS** | n/a | **PASS** | PASS |
+
+Restart persistence (`evidence/audit-20261214/restart-persistence.json`): **PASS** — invoice hash + SETTLED/PAID survive API restart; settle replay `second_payment_created=false`.
 
 Evidence roots:
 
@@ -94,19 +96,26 @@ Evidence roots:
 - **Location:** `authorize_settlement` deadline gate ran before Paid short-circuit.
 - **Evidence:** failure matrix `replay_settle_idempotent` now PASS (`evidence/audit-20261214/failure-matrix.json`).
 
-#### P1-4 Fund created Open invoices before detecting unusable outbound — **MITIGATED**
+#### P1-4 Fund created Open invoices before detecting unusable outbound — **FIXED**
 - **Location:** `fund_commitment` liquidity precheck.
 - **Observed:** orphan DRAFT/OPEN rows from failed sends.
 - **Fix:** refuse fund when `offered_tlc_balance > 0` before `new_hold_invoice`.
-- **Regression:** re-run liquidity probe after restart (expect explicit offered_tlc refusal, not Fiber send error). UNVERIFIED until probe after this restart in same checkpoint.
+- **Regression:** liquidity probe returns explicit refusal; browser live A shows same message.
 
-#### P1-5 Concurrent `next build` while `next dev` corrupted runtime (500 / missing chunk)
-- **Observed:** Playwright console `Cannot find module './548.js'`; empty-ish page screenshots.
-- **Remediation:** use production `next start` for audit; avoid overlapping build/dev.
+#### P1-5 Concurrent `next build` while `next dev` corrupted runtime (500 / missing chunk) — **RECLASSIFIED**
+- **Observed only** under overlapping `next dev`+`build`.
+- **Not reproduced** on production `next start`. Treat as operator maintenance hazard, not shipping defect when using prod start.
 
-#### P1-6 Fresh-checkout docs incomplete for judges
-- README is thin vs required submission README content.
-- Undocumented: Windows Fiber scripts, demo endpoint `:8100`, probe key bootstrap, recorded asset path.
+#### P1-6 Stale EXPIRED commercial over Fiber Paid — **FIXED**
+- **Cause:** pre-fix settle path wrote EXPIRED before Paid short-circuit.
+- **Heal:** reconcile + `get_commitment` restore SETTLED when invoice is Paid.
+- **Evidence:** restart-persistence + manual reconcile of `8b885bc9`.
+
+#### P1-7 Recorded scenario D console 404 on `07-final.json` — **FIXED**
+- **Location:** `apps/web/src/lib/recorded.ts` `SCENARIO_FINAL_FILES` (D → `09-final.json`).
+
+#### P1-8 Fresh-checkout / submission docs
+- README expanded; remaining gaps are hosted URL, video, team/GTM fields (P0-2).
 
 ### P2 — Polish
 

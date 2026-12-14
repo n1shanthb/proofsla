@@ -1,0 +1,67 @@
+{
+  "recorded": {
+    "A": {
+      "pass": true,
+      "has_commitment_link": true,
+      "error_visible": false
+    },
+    "B": {
+      "pass": true,
+      "has_commitment_link": true,
+      "error_visible": false
+    },
+    "C": {
+      "pass": true,
+      "has_commitment_link": true,
+      "error_visible": false
+    },
+    "D": {
+      "pass": true,
+      "has_commitment_link": true,
+      "error_visible": false
+    }
+  },
+  "live": {
+    "A": {
+      "completed_paid": false,
+      "failed_expected_liquidity": true,
+      "error_text": "insufficient outbound liquidity: existing offered_tlc 100000000 blocks new sends until cleared (local_balance=39600000000, required=100000000); not creating hold invoice"
+    }
+  },
+  "console": [
+    "error:Failed to load resource: the server responded with a status of 400 (Bad Request)"
+  ],
+  "failed_net": [
+    "400 http://127.0.0.1:8000/commitments/732c3761-dd3d-4050-b3d9-86a5f4529e82/fund"
+  ],
+  "routes": {
+    "/": {
+      "ok": true,
+      "url": "http://127.0.0.1:3000/"
+    },
+    "/app": {
+      "ok": true,
+      "url": "http://127.0.0.1:3000/app"
+    },
+    "/app/commitments": {
+      "ok": true,
+      "url": "http://127.0.0.1:3000/app/commitments"
+    },
+    "/app/settlements": {
+      "ok": true,
+      "url": "http://127.0.0.1:3000/app/settlements"
+    },
+    "/app/settings": {
+      "ok": true,
+      "url": "http://127.0.0.1:3000/app/settings"
+    },
+    "/demo": {
+      "ok": true,
+      "url": "http://127.0.0.1:3000/demo"
+    }
+  },
+  "console_genuine": [
+    "error:Failed to load resource: the server responded with a status of 400 (Bad Request)"
+  ],
+  "maintenance_note": "Prior uvicorn exit_code 4294967295 logs during audit were intentional Stop-Process restarts while loading fixes \u2014 not runtime product defects."
+}

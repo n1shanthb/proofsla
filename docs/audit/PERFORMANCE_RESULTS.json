@@ -1,6 +1,8 @@
 {
-  "audited_commit": "15dc881d05cf7867923fdfe8e4f4acdbe070aa79",
   "audited_at": "2026-12-14",
+  "continuation": "docs/audit/CONTINUATION_20261214.md",
+  "restart_persistence_ok": true,
+  "browser_recorded_abcd": {"A": true, "B": true, "C": true, "D": true},
   "network": "public-ckb-testnet",
   "fiber_version": "0.10.1",
   "topology": "direct private one-way channel vendor->buyer",

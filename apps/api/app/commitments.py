@@ -121,7 +121,27 @@ async def create_commitment(session: AsyncSession, body: CommitmentCreate) -> Co
 
 async def get_commitment(session: AsyncSession, commitment_id: str) -> CommitmentOut | None:
     row = await session.get(CommitmentRow, commitment_id)
-    return _row_to_out(row) if row else None
+    if not row:
+        return None
+    # Heal inconsistent commercial labels after lost-deadline bugs / restarts:
+    # Fiber Paid always wins over a stale EXPIRED/UNRESOLVED commercial row.
+    if row.invoice_hash and row.commercial_status in {
+        CommercialStatus.EXPIRED.value,
+        CommercialStatus.UNRESOLVED.value,
+    }:
+        try:
+            got = await buyer_fiber().get_invoice(row.invoice_hash)
+            status = got.get("status")
+            row.fiber_status = _map_fiber(status).value
+            if status == "Paid":
+                row.commercial_status = CommercialStatus.SETTLED.value
+                row.updated_at = _now()
+                await _event(session, row.id, "heal_paid_over_stale_commercial", {"invoice_status": status})
+                await session.commit()
+                await session.refresh(row)
+        except FiberError:
+            pass
+    return _row_to_out(row)
 
 
 async def list_commitments(session: AsyncSession) -> list[CommitmentOut]:

@@ -100,10 +100,11 @@ Legend: **PASS** / **FAIL** / **PARTIAL** / **NOT IMPLEMENTED** / **NOT APPLICAB
 |---|---|
 | LIVE vs RECORDED mode cards | PASS |
 | Scenario A–D select | PASS |
-| Load recorded A | PASS (commitment `6fccef38-…`, sanitized artifact note) |
-| Live A | FAIL (liquidity) |
+| Load recorded A–D | PASS (`browser-e2e.json`) |
+| Live A | FAIL expected (liquidity; error text shown) |
 | Technical evidence panel | PASS |
 | Silent live→recorded fallback | PASS (none; live errors surface) |
+| Recorded D final artifact path | PASS after `09-final.json` fix (no speculative 07 404) |
 
 ### Settings
 | Interaction | Result |

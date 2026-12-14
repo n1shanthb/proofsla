@@ -1,0 +1,39 @@
+{
+  "maintenance_restart": "expected",
+  "api_pid": 15396,
+  "commitment_id": "8b885bc9-cc96-4d29-81ae-e3b4483f4536",
+  "healthy_after_restart": true,
+  "before": {
+    "commercial_status": "SETTLED",
+    "fiber_status": "PAID",
+    "evidence_verdict": "BREACHED",
+    "invoice_hash": "0x6ebf10ab3dee4d122c7b8d50beda53d51bb5f96c41d839462339466b483d9f83"
+  },
+  "reconcile_before": {
+    "commercial_status": "SETTLED",
+    "fiber_status": "PAID",
+    "second_payment_created": false,
+    "invoice_status": "Paid",
+    "payment_status": "Success"
+  },
+  "after": {
+    "commercial_status": "SETTLED",
+    "fiber_status": "PAID",
+    "evidence_verdict": "BREACHED",
+    "invoice_hash": "0x6ebf10ab3dee4d122c7b8d50beda53d51bb5f96c41d839462339466b483d9f83"
+  },
+  "reconcile_after": {
+    "commercial_status": "SETTLED",
+    "fiber_status": "PAID",
+    "second_payment_created": false,
+    "invoice_status": "Paid",
+    "payment_status": "Success"
+  },
+  "settle_after": {
+    "status": "already_paid",
+    "fiber_status": "PAID",
+    "idempotency": "fiber_readback",
+    "second_payment_created": false
+  },
+  "persistence_ok": true
+}
