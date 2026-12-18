@@ -7,6 +7,7 @@ import { api, ApiError } from "@/lib/api";
 import type { Commitment, Verdict } from "@/lib/types";
 import { isPaidRebate, isFundedCoverage } from "@/lib/types";
 import { formatCkb, formatTs } from "@/lib/utils";
+import { isRecordedHostMode } from "@/lib/runtime";
 import { Card, Eyebrow } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -57,6 +58,7 @@ export default function BuyerCommitmentPage() {
   if (!commitment) return null;
 
   const c = commitment;
+  const recorded = isRecordedHostMode();
   const primary = primaryResult(c);
 
   return (
@@ -155,12 +157,14 @@ export default function BuyerCommitmentPage() {
             ) : null}
             <div className="mt-5">
               <Button disabled={busy} onClick={verify}>
-                {busy ? "Verifying…" : "Verify commitment →"}
+                {busy ? "Verifying…" : recorded ? "Show recorded verification →" : "Verify commitment →"}
               </Button>
             </div>
             {error ? <p className="mt-2 text-sm text-danger">{error}</p> : null}
             <p className="mt-4 text-xs text-muted">
-              Cached UI state is not live network state. Verify refreshes Fiber and re-evaluates stored observations.
+              {recorded
+                ? "Recorded evidence: this replays a stored result from a past public-testnet run. It does not query Fiber or re-run the policy."
+                : "Cached UI state is not live network state. Verify refreshes Fiber and re-evaluates stored observations."}
             </p>
             {isPaidRebate(c) ? (
               <div className="mt-4">

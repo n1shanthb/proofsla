@@ -5,6 +5,7 @@ import { api, ApiError } from "@/lib/api";
 import type { FiberStatus } from "@/lib/types";
 import { vendorChannelSummary } from "@/lib/fiber";
 import { formatCkb } from "@/lib/utils";
+import { isRecordedHostMode } from "@/lib/runtime";
 import { Card, Eyebrow } from "@/components/ui/Card";
 import { CopyIdentifier } from "@/components/ui/CopyIdentifier";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -41,6 +42,7 @@ export default function SettingsPage() {
   }, [load]);
 
   const channel = vendorChannelSummary(fiber);
+  const recorded = isRecordedHostMode();
 
   if (!health && !error) return <LoadingSkeleton label="Loading settings…" />;
   if (error && !health) return <ErrorState title="Settings unavailable" message={error} onRetry={load} />;
@@ -78,7 +80,9 @@ export default function SettingsPage() {
             <div>
               <span>Status</span>
               <strong>
-                <StatusBadge tone={health?.ok ? "good" : "bad"}>{health?.ok ? "OK" : "Down"}</StatusBadge>
+                <StatusBadge tone={health?.ok ? "good" : "bad"}>
+                  {recorded ? "Recorded host · no live API" : health?.ok ? "OK" : "Down"}
+                </StatusBadge>
               </strong>
             </div>
             <div>
@@ -94,7 +98,7 @@ export default function SettingsPage() {
         </Card>
 
         <Card>
-          <Eyebrow>Fiber node status</Eyebrow>
+          <Eyebrow>{recorded ? "Fiber node status (recorded snapshot, 13 Dec 2026)" : "Fiber node status"}</Eyebrow>
           <div className="mt-3 space-y-3">
             {fiber?.vendor?.pubkey ? (
               <CopyIdentifier label="Vendor pubkey" value={fiber.vendor.pubkey} full />

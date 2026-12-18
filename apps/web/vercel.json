@@ -4,6 +4,11 @@
   "buildCommand": "npm run build",
   "installCommand": "npm install",
   "outputDirectory": ".next",
+  "build": {
+    "env": {
+      "NEXT_PUBLIC_PROOFSLA_MODE": "recorded"
+    }
+  },
   "headers": [
     {
       "source": "/(.*)",
@@ -11,6 +16,13 @@
         { "key": "X-ProofSLA-Mode", "value": "recorded" },
         { "key": "X-Content-Type-Options", "value": "nosniff" },
         { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+      ]
+    },
+    {
+      "source": "/recorded/(.*)",
+      "headers": [
+        { "key": "X-ProofSLA-Evidence", "value": "recorded-sanitized" },
+        { "key": "Cache-Control", "value": "public, max-age=300" }
       ]
     }
   ]

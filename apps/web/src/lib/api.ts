@@ -10,18 +10,12 @@ import type {
 } from "./types";
 
 import { isRecordedHostMode } from "./runtime";
+import { ApiError, RECORDED_MUTATION_MESSAGE } from "./errors";
+import { recordedApi } from "./recorded-api";
+
+export { ApiError };
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
-
-export class ApiError extends Error {
-  status: number;
-  body: string;
-  constructor(status: number, body: string) {
-    super(body || `Request failed (${status})`);
-    this.status = status;
-    this.body = body;
-  }
-}
 
 const MUTATION_PREFIXES = [
   "/commitments",
@@ -35,10 +29,7 @@ function assertLiveMutationsAllowed(path: string, method: string) {
   if (m === "GET" || m === "HEAD") return;
   // Recorded host must never reach a financial/mutation API.
   if (MUTATION_PREFIXES.some((p) => path === p || path.startsWith(p + "/") || path.startsWith(p))) {
-    throw new ApiError(
-      403,
-      "Recorded hosting mode: live Fiber mutations are disabled. Use RECORDED EVIDENCE only.",
-    );
+    throw new ApiError(403, RECORDED_MUTATION_MESSAGE);
   }
 }
 
@@ -76,7 +67,7 @@ async function request<T>(
   return res.json() as Promise<T>;
 }
 
-export const api = {
+const liveApi = {
   baseUrl: API_BASE,
   health: () => request<{ ok: boolean; network: string; mainnet_enabled: boolean }>("/health"),
   fiberStatus: () => request<FiberStatus>("/fiber/status"),
@@ -105,3 +96,8 @@ export const api = {
       body: JSON.stringify({ commitment_id: commitmentId, mode }),
     }),
 };
+
+/** Public recorded hosting serves bundled sanitized evidence only; it never reaches the live API. */
+export const api: typeof liveApi = isRecordedHostMode()
+  ? (recordedApi as unknown as typeof liveApi)
+  : liveApi;

@@ -18,7 +18,8 @@ export const SCENARIO_FINAL_FILES: Record<keyof typeof SCENARIO_FOLDERS, string>
 };
 
 export async function fetchRecordedJson<T>(run: string, file: string): Promise<T> {
-  const res = await fetch(`/api/recorded/${run}/${file}`, { cache: "no-store" });
+  // Static, sanitized artifacts under public/recorded work on any host (Vercel serves them from the CDN).
+  const res = await fetch(`/recorded/${run}/${file}`, { cache: "no-store" });
   if (!res.ok) throw new Error(await res.text());
   return res.json() as Promise<T>;
 }

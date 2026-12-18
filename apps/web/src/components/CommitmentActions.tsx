@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { Commitment, Verdict } from "@/lib/types";
 import { isFundedCoverage, isPaidRebate } from "@/lib/types";
 import { api, ApiError } from "@/lib/api";
+import { isRecordedHostMode } from "@/lib/runtime";
 import { Button } from "@/components/ui/Button";
 
 export function CommitmentActions({
@@ -43,6 +44,14 @@ export function CommitmentActions({
   }
 
   const c = commitment;
+  if (isRecordedHostMode()) {
+    return (
+      <p className="rounded-lg border border-border bg-primary-soft/60 px-3 py-2 text-sm text-muted">
+        <strong className="text-ink">Recorded evidence, read-only.</strong> Funding, settlement and cancellation are
+        disabled on the public host. Nothing here sends a payment.
+      </p>
+    );
+  }
   const canFund = c.commercial_status === "DRAFT" && (c.fiber_status === "NONE" || c.fiber_status === "OPEN");
   const canActivate = isFundedCoverage(c) && c.commercial_status === "FUNDED";
   const canEvaluate = c.commercial_status === "ACTIVE" && c.evidence_verdict === "UNKNOWN";

@@ -18,6 +18,7 @@ import {
 import { cn } from "@/lib/utils";
 import { isNavActive } from "@/lib/nav";
 import { useRole } from "@/lib/role";
+import { isRecordedHostMode } from "@/lib/runtime";
 
 const nav = [
   { href: "/app", label: "Overview", icon: LayoutDashboard },
@@ -149,6 +150,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </header>
 
         <main className="min-h-[calc(100vh-72px)] bg-[radial-gradient(ellipse_at_80%_0,#e8e4ff_0,transparent_48%),#f5f4fc]">
+          {isRecordedHostMode() ? (
+            <div
+              role="note"
+              className="border-b border-[#ddd6fe] bg-[#f1edff] px-4 py-2 text-xs text-[#3b2a8c] md:px-8"
+              data-testid="recorded-banner"
+            >
+              <strong>Recorded evidence, read-only.</strong> Sanitized historical public CKB testnet records (Fiber
+              v0.10.1). No live Fiber connection; no payments can be started from this site. Vendor / Buyer is a demo
+              label, not a login.
+            </div>
+          ) : null}
           <div className="mx-auto max-w-[1500px] p-4 md:p-8">{children}</div>
         </main>
       </div>

@@ -12,10 +12,22 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Card, Eyebrow } from "@/components/ui/Card";
+import { isRecordedHostMode } from "@/lib/runtime";
 
 export default function LandingPage() {
+  const recorded = isRecordedHostMode();
   return (
     <div className="min-h-screen bg-canvas">
+      {recorded ? (
+        <div
+          role="note"
+          data-testid="recorded-banner"
+          className="border-b border-[#ddd6fe] bg-[#f1edff] px-4 py-2 text-center text-xs text-[#3b2a8c]"
+        >
+          <strong>Public recorded host.</strong> Everything here is sanitized historical evidence from the public CKB
+          testnet (Fiber v0.10.1). Nothing on this site can start a payment.
+        </div>
+      ) : null}
       <div className="psla-hero border-b border-border">
         <header className="mx-auto flex max-w-[1180px] items-center justify-between px-6 py-7">
           <Image src="/brand/wordmark.svg" alt="ProofSLA" width={176} height={36} priority />
@@ -45,7 +57,7 @@ export default function LandingPage() {
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button href="/demo">
-                Explore live demo
+                {recorded ? "Explore recorded demo" : "Explore live demo"}
                 <ArrowRight size={18} />
               </Button>
               <Button href="#how" variant="secondary">
@@ -177,7 +189,9 @@ export default function LandingPage() {
               <Eyebrow>Interactive demo</Eyebrow>
               <h3 className="mt-2 text-xl font-bold text-ink">See breach, healthy, conflict, and replay</h3>
               <p className="mt-2 text-sm text-muted">
-                Live testnet operations or recorded evidence — modes stay explicitly separated.
+                {recorded
+                  ? "This public site replays recorded evidence only. Live testnet operations run on a private operator machine."
+                  : "Live testnet operations or recorded evidence — modes stay explicitly separated."}
               </p>
               <div className="mt-6">
                 <Button href="/demo">

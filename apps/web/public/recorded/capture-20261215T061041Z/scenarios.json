@@ -1,0 +1,679 @@
+{
+  "run": "capture-20261215T061041Z",
+  "network": "public-ckb-testnet",
+  "fiber_version": "0.10.1",
+  "application_git_commit": "010753c",
+  "note": "Sanitized export from the operator's local database of the 2026-12-15 live judge-demo capture. Recorded historical evidence: viewing it does not run a new payment. Probes are operator-controlled demonstration processes.",
+  "scenarios": {
+    "A": {
+      "commitment": {
+        "id": "4ec59686-af4f-4d40-9f48-2abdd97ec874",
+        "vendor_id": "vendor-demo",
+        "buyer_id": "buyer-demo",
+        "covered_endpoint": "http://127.0.0.1:8100/health",
+        "covered_service": "judge-demo-A",
+        "coverage_start": "2026-12-15 06:05:43.561000",
+        "coverage_end": "2026-12-15 08:10:43.561000",
+        "decision_deadline": "2026-12-15 09:10:43.561000",
+        "rebate_amount_shannons": 100000000,
+        "asset": "CKB",
+        "network": "testnet",
+        "policy_version": "availability-v1",
+        "expected_probe_ids": [
+          "probe-a",
+          "probe-b"
+        ],
+        "expected_probe_pubkeys": {},
+        "invoice_hash": "0x2ea38f636617e83b4699d0bb42f83f8eaa5f7d118c31c6fd66f7cb3bce94a916",
+        "invoice_address": "fibt1000000001pa5fw6y6c5zgfw0pnm6vkm8s8eddlrk25qv97vysat3gj5t3952admsr40sy6pt584cch40wvzc75w2cqa8ytaxye2gv9j858cfgcfhynvctftwldkuerkvcxm4c6d3wk54703zpgrmkk97vve44ytafx3gql085fgn0haazzqgcrxj0d36hgrl3vwcv08f4hc45qlxffnf20t3l2mr68jclncghef42wwa3ep44a27swv0yzznjr7a0v8gcnq4er80kfn2xvzqxvthwgatz2whpx5tceupjc9fmctwl44a6xwwaxvmqqk9ag3gmkns48mcntsd8289h08weazdwfyawxjgrm42t72xvjshehzdyfrxalhm4d207544d5jgytlz7h0gt57t5zk3udlvhqfy7fyqqpvqv6ce",
+        "commercial_status": "SETTLED",
+        "evidence_verdict": "BREACHED",
+        "fiber_status": "PAID",
+        "funding_tx_ref": "0x010aa1e975e3b2fb984e465614a528f7c5958dbd297bdf0071e821bbe10c873b00000000",
+        "channel_id": "0xe76dd4c90ab517096a83a280a046ab2ff55a0d1b55e18cdfb295bbb9786a4180",
+        "settlement_attempted": 1,
+        "created_at": "2026-12-15 06:10:43.567390",
+        "updated_at": "2026-12-15 06:10:48.542628"
+      },
+      "observations": [
+        {
+          "observation_id": "9f41e364-c337-4801-90ea-19852b2aaae9",
+          "commitment_id": "4ec59686-af4f-4d40-9f48-2abdd97ec874",
+          "probe_id": "probe-a",
+          "endpoint_id": "http://127.0.0.1:8100/health",
+          "observed_at": "2026-12-15 06:10:47.219047",
+          "observed_at_raw": "2026-12-15T06:10:47.219047+00:00",
+          "response_status": 503,
+          "latency_ms": 1,
+          "signature_hex": "3ce05157b366570ddbe2624cad83f1f406f8bb0a7f5914fe10a13acc93f17bd663fdf85f1f00a4ec30e2429f6e72c833078e527e9fc66b08a868b55b8f82ac0c",
+          "public_key_hex": "40dfbb25a3b0bec118d904d17f697916f8267d424bf86ef44160c2c7d9e93d7e"
+        },
+        {
+          "observation_id": "cdcdb08e-a233-4b2f-8ad7-5f8e89767d32",
+          "commitment_id": "4ec59686-af4f-4d40-9f48-2abdd97ec874",
+          "probe_id": "probe-a",
+          "endpoint_id": "http://127.0.0.1:8100/health",
+          "observed_at": "2026-12-15 06:10:47.234416",
+          "observed_at_raw": "2026-12-15T06:10:47.234416+00:00",
+          "response_status": 503,
+          "latency_ms": 1,
+          "signature_hex": "679f6531b91bd4ce445bb9ebfa279b4f72d4863207e94cdea818f2ec282e36b55e630f755f7cb8fef433934dd1b6c99b0d306b03655b71abaeb95c93193aaa02",
+          "public_key_hex": "40dfbb25a3b0bec118d904d17f697916f8267d424bf86ef44160c2c7d9e93d7e"
+        },
+        {
+          "observation_id": "314a0039-9e2c-4414-bc1d-57dfec9f8a5d",
+          "commitment_id": "4ec59686-af4f-4d40-9f48-2abdd97ec874",
+          "probe_id": "probe-b",
+          "endpoint_id": "http://127.0.0.1:8100/health",
+          "observed_at": "2026-12-15 06:10:47.253004",
+          "observed_at_raw": "2026-12-15T06:10:47.253004+00:00",
+          "response_status": 503,
+          "latency_ms": 1,
+          "signature_hex": "51b31fb3cbe2c9eb6b294adee6581c1176ac88e4340f70cd7d51cc94779ba122a8721956493d7af012cceb844750b1e7c0df9cc25c2d60e3de5797380caf610b",
+          "public_key_hex": "27a0a131ccc8e8f2f3655ae49bb5fe19aeb031c4900cfec4876443f0c2bdbfd8"
+        },
+        {
+          "observation_id": "50cef8fd-1b1f-4fb6-8c65-dea6e84c5e23",
+          "commitment_id": "4ec59686-af4f-4d40-9f48-2abdd97ec874",
+          "probe_id": "probe-b",
+          "endpoint_id": "http://127.0.0.1:8100/health",
+          "observed_at": "2026-12-15 06:10:47.265101",
+          "observed_at_raw": "2026-12-15T06:10:47.265101+00:00",
+          "response_status": 503,
+          "latency_ms": 1,
+          "signature_hex": "a479a3e88c4aa8d0c89a10ff89b800f9b6953ca7f04955cbc15f420d7969affd5b5a5cd14670a9a3e462d16473f8dcd7c868afb53ace831ae8a85df2516bd304",
+          "public_key_hex": "27a0a131ccc8e8f2f3655ae49bb5fe19aeb031c4900cfec4876443f0c2bdbfd8"
+        }
+      ],
+      "verdict": {
+        "commitment_id": "4ec59686-af4f-4d40-9f48-2abdd97ec874",
+        "verdict": "BREACHED",
+        "reasons": [
+          "all_probes_breach_threshold"
+        ],
+        "observation_ids": [
+          "9f41e364-c337-4801-90ea-19852b2aaae9",
+          "cdcdb08e-a233-4b2f-8ad7-5f8e89767d32",
+          "314a0039-9e2c-4414-bc1d-57dfec9f8a5d",
+          "50cef8fd-1b1f-4fb6-8c65-dea6e84c5e23"
+        ]
+      },
+      "events": [
+        {
+          "kind": "created",
+          "created_at": "2026-12-15 06:10:43.567390",
+          "detail": {
+            "rebate": 100000000
+          }
+        },
+        {
+          "kind": "invoice_open",
+          "created_at": "2026-12-15 06:10:44.530158",
+          "detail": {
+            "payment_hash": "0x2ea38f636617e83b4699d0bb42f83f8eaa5f7d118c31c6fd66f7cb3bce94a916"
+          }
+        },
+        {
+          "kind": "send_payment_submitted",
+          "created_at": "2026-12-15 06:10:45.440518",
+          "detail": {
+            "payment_hash": "0x2ea38f636617e83b4699d0bb42f83f8eaa5f7d118c31c6fd66f7cb3bce94a916"
+          }
+        },
+        {
+          "kind": "funded_received",
+          "created_at": "2026-12-15 06:10:46.282333",
+          "detail": {
+            "payment_hash": "0x2ea38f636617e83b4699d0bb42f83f8eaa5f7d118c31c6fd66f7cb3bce94a916"
+          }
+        },
+        {
+          "kind": "coverage_activated",
+          "created_at": "2026-12-15 06:10:46.724902",
+          "detail": {}
+        },
+        {
+          "kind": "evaluated",
+          "created_at": "2026-12-15 06:10:47.281094",
+          "detail": {
+            "verdict": "BREACHED",
+            "reasons": [
+              "all_probes_breach_threshold"
+            ]
+          }
+        },
+        {
+          "kind": "evaluated",
+          "created_at": "2026-12-15 06:10:47.781619",
+          "detail": {
+            "verdict": "BREACHED",
+            "reasons": [
+              "all_probes_breach_threshold"
+            ]
+          }
+        },
+        {
+          "kind": "settle_attempt",
+          "created_at": "2026-12-15 06:10:47.789620",
+          "detail": {
+            "attempt": 1
+          }
+        },
+        {
+          "kind": "settled_paid",
+          "created_at": "2026-12-15 06:10:48.542628",
+          "detail": {
+            "payment_hash": "0x2ea38f636617e83b4699d0bb42f83f8eaa5f7d118c31c6fd66f7cb3bce94a916"
+          }
+        }
+      ]
+    },
+    "B": {
+      "commitment": {
+        "id": "86743519-7715-4e35-b1fa-6683da8876d2",
+        "vendor_id": "vendor-demo",
+        "buyer_id": "buyer-demo",
+        "covered_endpoint": "http://127.0.0.1:8100/health",
+        "covered_service": "judge-demo-B",
+        "coverage_start": "2026-12-15 06:06:01.008000",
+        "coverage_end": "2026-12-15 08:11:01.008000",
+        "decision_deadline": "2026-12-15 09:11:01.008000",
+        "rebate_amount_shannons": 100000000,
+        "asset": "CKB",
+        "network": "testnet",
+        "policy_version": "availability-v1",
+        "expected_probe_ids": [
+          "probe-a",
+          "probe-b"
+        ],
+        "expected_probe_pubkeys": {},
+        "invoice_hash": "0xeb586ce9fe43822e3005abb9e56b75b01bf85196eb077da4ab531422657fad45",
+        "invoice_address": "fibt1000000001pa5fw6y6c5zgfw0pnm6vku5ghd294z2gwcv97d47qselem45grfmzupvltafkkutpnk6n6hwvc7qd5vatcwy88sxrp97w7af8p94sn3z76x3rx73cqr4yzwc62cgftc3p8qmp3z4pw2hm0yk83rt63p52wetftalkcdnkmlcxyl8wy3g8m4p9m6gypctgew0f0yyu0jt0tf88j6ks7umgfcguawfamaau44hn5ghdzyl5c3kexlxp88yyvtyc3vvwczal67afu8483w766z4v02s5r3kwryfrmt5dkgu46c5vp87atfsqny3axswws68fjfsu22w6ycryy9v9nzxdwcgrw68ut2rlcywgwpg32g08pf3kv8s2ryate0s7l9cu9p2fzjcnpvlxc08fsttnjmtv43gql29csn",
+        "commercial_status": "CANCELLED",
+        "evidence_verdict": "HEALTHY",
+        "fiber_status": "CANCELLED",
+        "funding_tx_ref": "0x010aa1e975e3b2fb984e465614a528f7c5958dbd297bdf0071e821bbe10c873b00000000",
+        "channel_id": "0xe76dd4c90ab517096a83a280a046ab2ff55a0d1b55e18cdfb295bbb9786a4180",
+        "settlement_attempted": 0,
+        "created_at": "2026-12-15 06:11:01.014360",
+        "updated_at": "2026-12-15 06:11:09.456510"
+      },
+      "observations": [
+        {
+          "observation_id": "9d463012-e0bc-4150-804e-a23f7f39ac05",
+          "commitment_id": "86743519-7715-4e35-b1fa-6683da8876d2",
+          "probe_id": "probe-a",
+          "endpoint_id": "http://127.0.0.1:8100/health",
+          "observed_at": "2026-12-15 06:11:04.735711",
+          "observed_at_raw": "2026-12-15T06:11:04.735711+00:00",
+          "response_status": 200,
+          "latency_ms": 1,
+          "signature_hex": "9be2b68630125ab213c094200ff72c5fc56357de0010b954032fb640bbbc079c94d8267c8eacd3defdd1f18535190ef154c1b57db6748b0e7978d2034654ce02",
+          "public_key_hex": "40dfbb25a3b0bec118d904d17f697916f8267d424bf86ef44160c2c7d9e93d7e"
+        },
+        {
+          "observation_id": "c7b76041-b527-4bc7-96b3-afc62e8e4459",
+          "commitment_id": "86743519-7715-4e35-b1fa-6683da8876d2",
+          "probe_id": "probe-a",
+          "endpoint_id": "http://127.0.0.1:8100/health",
+          "observed_at": "2026-12-15 06:11:04.744712",
+          "observed_at_raw": "2026-12-15T06:11:04.744712+00:00",
+          "response_status": 200,
+          "latency_ms": 1,
+          "signature_hex": "eabe0466b9c8e91439d94b644c92c24aeb66885c1a762156c1c4b681327007da95e0d71f73c509fab5b7239f96b8376ec796100e631b1bbd1ce3e6d2a7957601",
+          "public_key_hex": "40dfbb25a3b0bec118d904d17f697916f8267d424bf86ef44160c2c7d9e93d7e"
+        },
+        {
+          "observation_id": "834cf9db-d966-4bfe-8f0b-5509f7b4f337",
+          "commitment_id": "86743519-7715-4e35-b1fa-6683da8876d2",
+          "probe_id": "probe-b",
+          "endpoint_id": "http://127.0.0.1:8100/health",
+          "observed_at": "2026-12-15 06:11:04.755711",
+          "observed_at_raw": "2026-12-15T06:11:04.755711+00:00",
+          "response_status": 200,
+          "latency_ms": 1,
+          "signature_hex": "2e8db813e0d2f9d0029c86409596f25a0c218f3b77ccc303fe3dd6b0cef1c1da37e6bfffb8f2f3de24a2614ca35d456e8eb9d1766b61be4ba303ebb064cd4100",
+          "public_key_hex": "27a0a131ccc8e8f2f3655ae49bb5fe19aeb031c4900cfec4876443f0c2bdbfd8"
+        },
+        {
+          "observation_id": "6d291af5-404e-4797-9e23-c3d685543901",
+          "commitment_id": "86743519-7715-4e35-b1fa-6683da8876d2",
+          "probe_id": "probe-b",
+          "endpoint_id": "http://127.0.0.1:8100/health",
+          "observed_at": "2026-12-15 06:11:04.765711",
+          "observed_at_raw": "2026-12-15T06:11:04.765711+00:00",
+          "response_status": 200,
+          "latency_ms": 1,
+          "signature_hex": "e4ed07ca36e3a341e3e44615269ca22507dae1b0319079cf509f321d8adf161c4b9b4f7f250719d2bf1212f4652d91a7e837debf085af48b8713b4aee09d630f",
+          "public_key_hex": "27a0a131ccc8e8f2f3655ae49bb5fe19aeb031c4900cfec4876443f0c2bdbfd8"
+        }
+      ],
+      "verdict": {
+        "commitment_id": "86743519-7715-4e35-b1fa-6683da8876d2",
+        "verdict": "HEALTHY",
+        "reasons": [
+          "probes_report_healthy"
+        ],
+        "observation_ids": [
+          "9d463012-e0bc-4150-804e-a23f7f39ac05",
+          "c7b76041-b527-4bc7-96b3-afc62e8e4459",
+          "834cf9db-d966-4bfe-8f0b-5509f7b4f337",
+          "6d291af5-404e-4797-9e23-c3d685543901"
+        ]
+      },
+      "events": [
+        {
+          "kind": "created",
+          "created_at": "2026-12-15 06:11:01.014360",
+          "detail": {
+            "rebate": 100000000
+          }
+        },
+        {
+          "kind": "invoice_open",
+          "created_at": "2026-12-15 06:11:01.948691",
+          "detail": {
+            "payment_hash": "0xeb586ce9fe43822e3005abb9e56b75b01bf85196eb077da4ab531422657fad45"
+          }
+        },
+        {
+          "kind": "send_payment_submitted",
+          "created_at": "2026-12-15 06:11:02.911580",
+          "detail": {
+            "payment_hash": "0xeb586ce9fe43822e3005abb9e56b75b01bf85196eb077da4ab531422657fad45"
+          }
+        },
+        {
+          "kind": "funded_received",
+          "created_at": "2026-12-15 06:11:03.881780",
+          "detail": {
+            "payment_hash": "0xeb586ce9fe43822e3005abb9e56b75b01bf85196eb077da4ab531422657fad45"
+          }
+        },
+        {
+          "kind": "coverage_activated",
+          "created_at": "2026-12-15 06:11:04.274809",
+          "detail": {}
+        },
+        {
+          "kind": "evaluated",
+          "created_at": "2026-12-15 06:11:04.780718",
+          "detail": {
+            "verdict": "HEALTHY",
+            "reasons": [
+              "probes_report_healthy"
+            ]
+          }
+        },
+        {
+          "kind": "evaluated",
+          "created_at": "2026-12-15 06:11:04.794814",
+          "detail": {
+            "verdict": "HEALTHY",
+            "reasons": [
+              "probes_report_healthy"
+            ]
+          }
+        },
+        {
+          "kind": "cancelled",
+          "created_at": "2026-12-15 06:11:09.456510",
+          "detail": {
+            "status": "cancelled",
+            "before_offered_tlc": "0x0",
+            "after_offered_tlc": "0x0",
+            "before_local": "0x77359400",
+            "after_local": "0x77359400",
+            "pending_tlc_count_after": 0,
+            "capacity_restored": true,
+            "offered_cleared_shannons": 0
+          }
+        }
+      ]
+    },
+    "C": {
+      "commitment": {
+        "id": "343fbabe-184d-4793-8ba3-8add3e21196b",
+        "vendor_id": "vendor-demo",
+        "buyer_id": "buyer-demo",
+        "covered_endpoint": "http://127.0.0.1:8100/health",
+        "covered_service": "judge-demo-C",
+        "coverage_start": "2026-12-15 06:06:32.258000",
+        "coverage_end": "2026-12-15 08:11:32.258000",
+        "decision_deadline": "2026-12-15 09:11:32.258000",
+        "rebate_amount_shannons": 100000000,
+        "asset": "CKB",
+        "network": "testnet",
+        "policy_version": "availability-v1",
+        "expected_probe_ids": [
+          "probe-a",
+          "probe-b"
+        ],
+        "expected_probe_pubkeys": {},
+        "invoice_hash": "0x03dcbfb7a076560be16be74f3509fbbb228874d5983f80d5163cb35d57362b1a",
+        "invoice_address": "fibt1000000001pa5fw6y6c5zgfw0pnm6vkc7ksau3ppw5yv8mys5xgya8pcnk2h4ckmuhl3p6vrqgvqzlh5sp64kexudq5hxmudrhzffx6rg7hf8q6g3scjf4qqz4tp450fs228w745jz5vzrlfwp6yger889654yhufpv8a7z3ag4mxxcjy2ywru7s0shpgwwsk8fpvhfthnxml0xzntyr0fkya5lnjw8madzf6z7lgqmuhfkg95xa970vtavfw7268xpyfu6xpkzw7tenantvy9mg4n2484ug4rc64exfsswlnpqplpmtve594n9ndqqmx0frydvaattlnrqlj8urzxualxahu9suplngt8ytqxh9pgq6pgrql6upj2jqhrwl8fx5nr9uf3cj5wh8ts90ywzuuvkj35q2fulnjcq3aanq5",
+        "commercial_status": "ACTIVE",
+        "evidence_verdict": "UNKNOWN",
+        "fiber_status": "RECEIVED",
+        "funding_tx_ref": "0x010aa1e975e3b2fb984e465614a528f7c5958dbd297bdf0071e821bbe10c873b00000000",
+        "channel_id": "0xe76dd4c90ab517096a83a280a046ab2ff55a0d1b55e18cdfb295bbb9786a4180",
+        "settlement_attempted": 0,
+        "created_at": "2026-12-15 06:11:32.263058",
+        "updated_at": "2026-12-15 06:11:45.590899"
+      },
+      "observations": [
+        {
+          "observation_id": "ae4976cf-8d5a-4e5b-b111-7ce6833a1e51",
+          "commitment_id": "343fbabe-184d-4793-8ba3-8add3e21196b",
+          "probe_id": "probe-a",
+          "endpoint_id": "http://127.0.0.1:8100/health",
+          "observed_at": "2026-12-15 06:11:35.766059",
+          "observed_at_raw": "2026-12-15T06:11:35.766059+00:00",
+          "response_status": 503,
+          "latency_ms": 1,
+          "signature_hex": "3f9d4ca10b30291ed7495b11811d8faaa482e6d058984c15f4e1fa0dfed78895dcbe09dc1de1cacc6130949dba8d9b6d0f9f581868db3e9fff21d37fecb1230d",
+          "public_key_hex": "40dfbb25a3b0bec118d904d17f697916f8267d424bf86ef44160c2c7d9e93d7e"
+        },
+        {
+          "observation_id": "76108d84-accf-406d-8872-0e11a4f35b24",
+          "commitment_id": "343fbabe-184d-4793-8ba3-8add3e21196b",
+          "probe_id": "probe-a",
+          "endpoint_id": "http://127.0.0.1:8100/health",
+          "observed_at": "2026-12-15 06:11:35.776058",
+          "observed_at_raw": "2026-12-15T06:11:35.776058+00:00",
+          "response_status": 503,
+          "latency_ms": 1,
+          "signature_hex": "19b5b1fbcb44c4a05a660432f8ed9cfbe2b5e195423ada115984a092b651493849c0d839c3467fa6d4cbaff3b66196b8c0d6166c7cbece747d8f684af5757f0f",
+          "public_key_hex": "40dfbb25a3b0bec118d904d17f697916f8267d424bf86ef44160c2c7d9e93d7e"
+        },
+        {
+          "observation_id": "204deba7-cb52-419d-855e-f880c39b8314",
+          "commitment_id": "343fbabe-184d-4793-8ba3-8add3e21196b",
+          "probe_id": "probe-b",
+          "endpoint_id": "http://127.0.0.1:8100/health",
+          "observed_at": "2026-12-15 06:11:35.788057",
+          "observed_at_raw": "2026-12-15T06:11:35.788057+00:00",
+          "response_status": 200,
+          "latency_ms": 1,
+          "signature_hex": "6fb7ae60cecc4081e3caa4381bdfffe94e529d73e7cfa22b33fe0026be84a8be149822036d7c89fad628b5a235a4e489282b33d741b124df36c92a05a8105500",
+          "public_key_hex": "27a0a131ccc8e8f2f3655ae49bb5fe19aeb031c4900cfec4876443f0c2bdbfd8"
+        },
+        {
+          "observation_id": "32d48e6e-93c5-4cd3-aca0-f5d6375bcf8c",
+          "commitment_id": "343fbabe-184d-4793-8ba3-8add3e21196b",
+          "probe_id": "probe-b",
+          "endpoint_id": "http://127.0.0.1:8100/health",
+          "observed_at": "2026-12-15 06:11:35.798056",
+          "observed_at_raw": "2026-12-15T06:11:35.798056+00:00",
+          "response_status": 200,
+          "latency_ms": 1,
+          "signature_hex": "b5ea9c02a02a9fc4c398706ad1869c7ec15c0829d6fbfaf7ee3053e45a85b616a1da905f4fcc2a6f241a4029f69f67f4adee7f13db02baff33ea69bc95bd6002",
+          "public_key_hex": "27a0a131ccc8e8f2f3655ae49bb5fe19aeb031c4900cfec4876443f0c2bdbfd8"
+        }
+      ],
+      "verdict": {
+        "commitment_id": "343fbabe-184d-4793-8ba3-8add3e21196b",
+        "verdict": "UNKNOWN",
+        "reasons": [
+          "probe_disagreement"
+        ],
+        "observation_ids": [
+          "ae4976cf-8d5a-4e5b-b111-7ce6833a1e51",
+          "76108d84-accf-406d-8872-0e11a4f35b24",
+          "204deba7-cb52-419d-855e-f880c39b8314",
+          "32d48e6e-93c5-4cd3-aca0-f5d6375bcf8c"
+        ]
+      },
+      "events": [
+        {
+          "kind": "created",
+          "created_at": "2026-12-15 06:11:32.263058",
+          "detail": {
+            "rebate": 100000000
+          }
+        },
+        {
+          "kind": "invoice_open",
+          "created_at": "2026-12-15 06:11:33.151053",
+          "detail": {
+            "payment_hash": "0x03dcbfb7a076560be16be74f3509fbbb228874d5983f80d5163cb35d57362b1a"
+          }
+        },
+        {
+          "kind": "send_payment_submitted",
+          "created_at": "2026-12-15 06:11:34.019403",
+          "detail": {
+            "payment_hash": "0x03dcbfb7a076560be16be74f3509fbbb228874d5983f80d5163cb35d57362b1a"
+          }
+        },
+        {
+          "kind": "funded_received",
+          "created_at": "2026-12-15 06:11:34.924419",
+          "detail": {
+            "payment_hash": "0x03dcbfb7a076560be16be74f3509fbbb228874d5983f80d5163cb35d57362b1a"
+          }
+        },
+        {
+          "kind": "coverage_activated",
+          "created_at": "2026-12-15 06:11:35.310410",
+          "detail": {}
+        },
+        {
+          "kind": "evaluated",
+          "created_at": "2026-12-15 06:11:35.814057",
+          "detail": {
+            "verdict": "UNKNOWN",
+            "reasons": [
+              "probe_disagreement"
+            ]
+          }
+        },
+        {
+          "kind": "evaluated",
+          "created_at": "2026-12-15 06:11:36.266584",
+          "detail": {
+            "verdict": "UNKNOWN",
+            "reasons": [
+              "probe_disagreement"
+            ]
+          }
+        },
+        {
+          "kind": "evaluated",
+          "created_at": "2026-12-15 06:11:45.590899",
+          "detail": {
+            "verdict": "UNKNOWN",
+            "reasons": [
+              "probe_disagreement"
+            ]
+          }
+        }
+      ]
+    },
+    "D": {
+      "commitment": {
+        "id": "289ae72c-206b-4ad2-b24b-265d9cf2cb75",
+        "vendor_id": "vendor-demo",
+        "buyer_id": "buyer-demo",
+        "covered_endpoint": "http://127.0.0.1:8100/health",
+        "covered_service": "judge-demo-D",
+        "coverage_start": "2026-12-15 06:06:14.821000",
+        "coverage_end": "2026-12-15 08:11:14.821000",
+        "decision_deadline": "2026-12-15 09:11:14.821000",
+        "rebate_amount_shannons": 100000000,
+        "asset": "CKB",
+        "network": "testnet",
+        "policy_version": "availability-v1",
+        "expected_probe_ids": [
+          "probe-a",
+          "probe-b"
+        ],
+        "expected_probe_pubkeys": {},
+        "invoice_hash": "0xf24bb9ad1d7c392c9d2b530c51e9aba226c9ec21092eabb8fdfdcfd337e3140b",
+        "invoice_address": "fibt1000000001pa5fw6y6c5zgfw0pnm6vhz5qexmffu4zc7gt3vplmcjafunatf5aq8a2kk3ug5ukr8yn6295degryqpu37nne0gpxj3chaz54xcyjyf60z429swl2hgrx2z5j4lve3y6sclccyn3q9ew6wsf5dgf2t6k94geld5leusd2w078n4kw24mxcp4q75jkasfw7p0kqyhh5k7z86kjhl00t3hum2ug4z6tdt5g5xcnz0550lwajdmg78frckecf8y8k3ex847zan8zfznf82gqpgdknlecuy7pnu4g6h3vd8489cv2gx43zq9wk9ugejzw7re6texe4ev8kul7ujsx90lfyxw4fhv8s90s9mgu95qhucet7nmxus22rj6hkxnpn2nzt2nsxexx2l847d8pu46jamc8spwk73pc",
+        "commercial_status": "SETTLED",
+        "evidence_verdict": "BREACHED",
+        "fiber_status": "PAID",
+        "funding_tx_ref": "0x010aa1e975e3b2fb984e465614a528f7c5958dbd297bdf0071e821bbe10c873b00000000",
+        "channel_id": "0xe76dd4c90ab517096a83a280a046ab2ff55a0d1b55e18cdfb295bbb9786a4180",
+        "settlement_attempted": 1,
+        "created_at": "2026-12-15 06:11:14.828012",
+        "updated_at": "2026-12-15 06:11:21.000976"
+      },
+      "observations": [
+        {
+          "observation_id": "eee4daf3-9621-41c3-ac66-ce0d309c6038",
+          "commitment_id": "289ae72c-206b-4ad2-b24b-265d9cf2cb75",
+          "probe_id": "probe-a",
+          "endpoint_id": "http://127.0.0.1:8100/health",
+          "observed_at": "2026-12-15 06:11:18.574373",
+          "observed_at_raw": "2026-12-15T06:11:18.574373+00:00",
+          "response_status": 503,
+          "latency_ms": 1,
+          "signature_hex": "be5e012436ca136597592024320534a74809a4e4fedbaa9e37d8193da3b770237e5e156d70b2421adccecf67c7ace27176ba62ac0a45b273e9d3ed19b439b908",
+          "public_key_hex": "40dfbb25a3b0bec118d904d17f697916f8267d424bf86ef44160c2c7d9e93d7e"
+        },
+        {
+          "observation_id": "0a0bca54-3ccd-48c5-befe-4006155d0c40",
+          "commitment_id": "289ae72c-206b-4ad2-b24b-265d9cf2cb75",
+          "probe_id": "probe-a",
+          "endpoint_id": "http://127.0.0.1:8100/health",
+          "observed_at": "2026-12-15 06:11:18.587411",
+          "observed_at_raw": "2026-12-15T06:11:18.587411+00:00",
+          "response_status": 503,
+          "latency_ms": 1,
+          "signature_hex": "330355fa0e70a6e4de102942197840cbd6a16ed1665a9e588f0223900792b1e0646396c7c40412bce4db57cd43a5df4676464d4db21d377bb53eed2608a5750a",
+          "public_key_hex": "40dfbb25a3b0bec118d904d17f697916f8267d424bf86ef44160c2c7d9e93d7e"
+        },
+        {
+          "observation_id": "b5cf13eb-9bc8-4174-8e4f-c3e24a35fe61",
+          "commitment_id": "289ae72c-206b-4ad2-b24b-265d9cf2cb75",
+          "probe_id": "probe-b",
+          "endpoint_id": "http://127.0.0.1:8100/health",
+          "observed_at": "2026-12-15 06:11:18.597965",
+          "observed_at_raw": "2026-12-15T06:11:18.597965+00:00",
+          "response_status": 503,
+          "latency_ms": 1,
+          "signature_hex": "bf0418591d9eadee69a4c62eaa9e1df6880aa2092e4603122f676b37449d69c7f60b784a364c02daae2b855c65f2a5f415a1e82415557b70cbe06652a4e0af05",
+          "public_key_hex": "27a0a131ccc8e8f2f3655ae49bb5fe19aeb031c4900cfec4876443f0c2bdbfd8"
+        },
+        {
+          "observation_id": "996c0d76-8d96-45cd-9775-326ddb5e657d",
+          "commitment_id": "289ae72c-206b-4ad2-b24b-265d9cf2cb75",
+          "probe_id": "probe-b",
+          "endpoint_id": "http://127.0.0.1:8100/health",
+          "observed_at": "2026-12-15 06:11:18.608953",
+          "observed_at_raw": "2026-12-15T06:11:18.608953+00:00",
+          "response_status": 503,
+          "latency_ms": 1,
+          "signature_hex": "3b74369959ac4a60489ca65cd5abebcac229e0422b84bc288ef6fc5eadb55cb67770b25eadfe3a407f35635029a735f53d846fdc1f0194e3108e69b2b2b1950c",
+          "public_key_hex": "27a0a131ccc8e8f2f3655ae49bb5fe19aeb031c4900cfec4876443f0c2bdbfd8"
+        }
+      ],
+      "verdict": {
+        "commitment_id": "289ae72c-206b-4ad2-b24b-265d9cf2cb75",
+        "verdict": "BREACHED",
+        "reasons": [
+          "all_probes_breach_threshold"
+        ],
+        "observation_ids": [
+          "eee4daf3-9621-41c3-ac66-ce0d309c6038",
+          "0a0bca54-3ccd-48c5-befe-4006155d0c40",
+          "b5cf13eb-9bc8-4174-8e4f-c3e24a35fe61",
+          "996c0d76-8d96-45cd-9775-326ddb5e657d"
+        ]
+      },
+      "events": [
+        {
+          "kind": "created",
+          "created_at": "2026-12-15 06:11:14.828012",
+          "detail": {
+            "rebate": 100000000
+          }
+        },
+        {
+          "kind": "invoice_open",
+          "created_at": "2026-12-15 06:11:15.820362",
+          "detail": {
+            "payment_hash": "0xf24bb9ad1d7c392c9d2b530c51e9aba226c9ec21092eabb8fdfdcfd337e3140b"
+          }
+        },
+        {
+          "kind": "send_payment_submitted",
+          "created_at": "2026-12-15 06:11:16.775930",
+          "detail": {
+            "payment_hash": "0xf24bb9ad1d7c392c9d2b530c51e9aba226c9ec21092eabb8fdfdcfd337e3140b"
+          }
+        },
+        {
+          "kind": "funded_received",
+          "created_at": "2026-12-15 06:11:17.739451",
+          "detail": {
+            "payment_hash": "0xf24bb9ad1d7c392c9d2b530c51e9aba226c9ec21092eabb8fdfdcfd337e3140b"
+          }
+        },
+        {
+          "kind": "coverage_activated",
+          "created_at": "2026-12-15 06:11:18.121745",
+          "detail": {}
+        },
+        {
+          "kind": "evaluated",
+          "created_at": "2026-12-15 06:11:18.626959",
+          "detail": {
+            "verdict": "BREACHED",
+            "reasons": [
+              "all_probes_breach_threshold"
+            ]
+          }
+        },
+        {
+          "kind": "evaluated",
+          "created_at": "2026-12-15 06:11:19.102846",
+          "detail": {
+            "verdict": "BREACHED",
+            "reasons": [
+              "all_probes_breach_threshold"
+            ]
+          }
+        },
+        {
+          "kind": "settle_attempt",
+          "created_at": "2026-12-15 06:11:19.109844",
+          "detail": {
+            "attempt": 1
+          }
+        },
+        {
+          "kind": "settled_paid",
+          "created_at": "2026-12-15 06:11:19.846812",
+          "detail": {
+            "payment_hash": "0xf24bb9ad1d7c392c9d2b530c51e9aba226c9ec21092eabb8fdfdcfd337e3140b"
+          }
+        },
+        {
+          "kind": "settle_already_paid",
+          "created_at": "2026-12-15 06:11:20.289118",
+          "detail": {
+            "source": "fiber_readback"
+          }
+        },
+        {
+          "kind": "reconciled",
+          "created_at": "2026-12-15 06:11:21.000976",
+          "detail": {
+            "second_payment_created": false,
+            "invoice": {
+              "status": "Paid",
+              "payment_hash": "0xf24bb9ad1d7c392c9d2b530c51e9aba226c9ec21092eabb8fdfdcfd337e3140b"
+            },
+            "payment": {
+              "status": "Success",
+              "payment_hash": "0xf24bb9ad1d7c392c9d2b530c51e9aba226c9ec21092eabb8fdfdcfd337e3140b"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

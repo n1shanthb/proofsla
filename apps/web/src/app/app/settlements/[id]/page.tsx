@@ -7,6 +7,7 @@ import { api, ApiError } from "@/lib/api";
 import type { Commitment, ReconcileResult } from "@/lib/types";
 import { isPaidRebate } from "@/lib/types";
 import { nervosExplorerTx } from "@/lib/explorer";
+import { isRecordedHostMode } from "@/lib/runtime";
 import { formatCkb, formatTs } from "@/lib/utils";
 import { Card, Eyebrow } from "@/components/ui/Card";
 import { CopyIdentifier } from "@/components/ui/CopyIdentifier";
@@ -54,6 +55,7 @@ export default function SettlementReceiptPage() {
 
   const c = commitment;
   const paid = isPaidRebate(c);
+  const recorded = isRecordedHostMode();
   const txUrl = nervosExplorerTx(c.funding_tx_ref);
 
   return (
@@ -80,7 +82,13 @@ export default function SettlementReceiptPage() {
               <p className="text-sm text-muted">Asset {c.asset}</p>
             </div>
             <StatusBadge tone={paid ? "good" : "warn"} className="text-sm">
-              {paid ? "Receiver-confirmed Paid" : "Not paid — live readback required"}
+              {paid
+                ? recorded
+                  ? "Recorded: receiver-confirmed Paid"
+                  : "Receiver-confirmed Paid"
+                : recorded
+                  ? "Not paid in this recording"
+                  : "Not paid — live readback required"}
             </StatusBadge>
           </div>
         </div>
@@ -114,12 +122,19 @@ export default function SettlementReceiptPage() {
           )}
           <div className="flex flex-wrap gap-2 pt-2">
             <Button variant="secondary" disabled={busy} onClick={runReconcile}>
-              {busy ? "Reconciling…" : "Reconcile (no second payment)"}
+              {busy ? "Reconciling…" : recorded ? "Show recorded reconciliation" : "Reconcile (no second payment)"}
             </Button>
             <Button variant="ghost" href={`/app/commitments/${c.id}`}>
               Commitment
             </Button>
           </div>
+          {error ? <p className="text-sm text-danger">{error}</p> : null}
+          {recorded ? (
+            <p className="text-xs text-muted">
+              Recorded replay of a stored result. This site does not contact Fiber; it cannot start, repeat or reverse a
+              payment.
+            </p>
+          ) : null}
           {reconcile ? (
             <div className="rounded-lg bg-primary-soft/50 p-3 text-sm text-muted">
               <p>

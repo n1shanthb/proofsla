@@ -6,6 +6,7 @@ import { useParams } from "next/navigation";
 import { api, ApiError } from "@/lib/api";
 import type { Commitment, Observation, Verdict } from "@/lib/types";
 import { nervosExplorerTx } from "@/lib/explorer";
+import { isRecordedHostMode } from "@/lib/runtime";
 import { formatTs, shortId } from "@/lib/utils";
 import { CommitmentStatusChips } from "@/components/CommitmentStatusChips";
 import { CopyIdentifier } from "@/components/ui/CopyIdentifier";
@@ -71,6 +72,7 @@ export default function VerificationDetailPage() {
   if (!commitment) return null;
 
   const c = commitment;
+  const recorded = isRecordedHostMode();
   const txUrl = nervosExplorerTx(c.funding_tx_ref);
   const displayVerdict = verdict?.verdict ?? c.evidence_verdict;
   const reasons = verdict?.reasons ?? [];
@@ -101,16 +103,26 @@ export default function VerificationDetailPage() {
                     <>
                       <p className="mt-2 text-lg font-semibold text-ink">HTTP {latest.response_status}</p>
                       <p className="text-sm text-muted">
-                        {formatTs(latest.observed_at)} · {latest.latency_ms} ms
+                        {latest.observed_at ? formatTs(latest.observed_at) : "Time not kept in this artifact"}
+                        {latest.latency_ms >= 0 ? ` · ${latest.latency_ms} ms` : ""}
                       </p>
                       <p className="mt-2 text-xs text-muted">{list.length} observation(s)</p>
-                      <p className="mt-3 break-all font-mono text-[10px] text-muted">
-                        sig {latest.signature_hex.slice(0, 28)}…
-                      </p>
-                      <p className="mt-1 text-xs text-muted">
-                        Signature present (Ed25519 hex). Backend validates on ingest — UI does not invent validation
-                        results.
-                      </p>
+                      {latest.signature_hex ? (
+                        <>
+                          <p className="mt-3 break-all font-mono text-[10px] text-muted">
+                            sig {latest.signature_hex.slice(0, 28)}…
+                          </p>
+                          <p className="mt-1 text-xs text-muted">
+                            Signature present (Ed25519 hex). The backend validated it on ingest; this page does not
+                            re-verify it.
+                          </p>
+                        </>
+                      ) : (
+                        <p className="mt-3 text-xs text-muted">
+                          The sanitized scripted-run artifact keeps probe, HTTP status and observation id only. Open
+                          the 15 Dec capture commitments for full signatures.
+                        </p>
+                      )}
                     </>
                   ) : (
                     <p className="mt-3 text-sm text-muted">No observations from this probe yet.</p>
@@ -132,7 +144,7 @@ export default function VerificationDetailPage() {
                 {displayVerdict}
               </StatusBadge>
               <Button variant="secondary" disabled={busy} onClick={evaluate}>
-                {busy ? "Evaluating…" : "Re-evaluate"}
+                {busy ? "Evaluating…" : recorded ? "Show recorded verdict" : "Re-evaluate"}
               </Button>
             </div>
             {reasons.length > 0 ? (
@@ -166,7 +178,9 @@ export default function VerificationDetailPage() {
                         {o.probe_id} · HTTP {o.response_status}
                       </p>
                       <p className="text-xs text-muted">
-                        {formatTs(o.observed_at)} · {o.latency_ms} ms · {shortId(o.commitment_id, 6)}
+                        {o.observed_at ? formatTs(o.observed_at) : "time not recorded"}
+                        {o.latency_ms >= 0 ? ` · ${o.latency_ms} ms` : ""} · {shortId(o.commitment_id, 6)}
+                        {o.signature_hex ? ` · sig ${o.signature_hex.slice(0, 12)}…` : ""}
                       </p>
                     </div>
                     <CopyIdentifier label="Obs" value={o.observation_id} />
