@@ -13,7 +13,7 @@
 
 <p align="center">
   <a href="https://proofsla-chi.vercel.app"><strong>Live recorded demo</strong></a> ·
-  <a href="https://proofsla-chi.vercel.app/demo">Judge demo</a> ·
+  <a href="https://proofsla-chi.vercel.app/demo">Interactive demo</a> ·
   <a href="docs/submission/VALIDATION.md">Validation</a> ·
   <a href="docs/submission/FIBER_SYSTEM_DESIGN.md">Fiber design</a> ·
   <a href="docs/submission/CKBOOST_LINKS.md">CKBoost link map</a>

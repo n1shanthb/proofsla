@@ -25,8 +25,8 @@ Recorded data on the public host:
 
 | Run | Used by | Source |
 |---|---|---|
-| `public/recorded/e2e-20261213T143216Z/` | Judge demo A–D, Fiber status snapshot | `evidence/testnet/e2e-20261213T143216Z/` |
-| `public/recorded/capture-20261215T061041Z/scenarios.json` | Workspace, commitment, buyer, verification, settlement pages | Exported read-only from the local DB by `scripts/demo/export_recorded_capture.py`. Allowlisted fields only; no settlement lock, preimage or key material. |
+| `public/recorded/e2e-20261213T143216Z/` | Scripted-run commitments in the workspace, Fiber status snapshot, the 13 Dec cancel readback cited by guided-demo scenario B | `evidence/testnet/e2e-20261213T143216Z/` (the public `SUMMARY.json` uses a relative evidence path) |
+| `public/recorded/capture-20261215T061041Z/scenarios.json` | Guided demo A–D, workspace, commitment, buyer, verification, settlement pages | Exported read-only from the local DB by `scripts/demo/export_recorded_capture.py`. Allowlisted fields only; no settlement lock, preimage or key material. |
 
 ## How recorded mode works
 
@@ -58,7 +58,9 @@ $env:PLAYWRIGHT_DIR = "<path containing node_modules/playwright>"
 node scripts/demo/verify-public-deploy.mjs https://proofsla-chi.vercel.app build/verify
 ```
 
-The script opens a fresh browser context and checks 19 routes at 1440×900 and 390×844 plus scenarios A–D. It fails on loopback or third-party requests, non-GET requests, failed assets, console errors, dev overlays, broken images, mobile overflow, or a missing recorded banner.
+The script opens a fresh browser context and checks 19 routes at 1440×900, 1366×768 and 390×844 plus guided-demo scenarios A–D. It fails on loopback or third-party requests, non-GET requests, failed assets, console errors, dev overlays, broken images, mobile overflow, or a missing recorded banner.
+
+`scripts/demo/verify-guided-demo.mjs <baseUrl> [shotDir]` drives the guided replay at the same three viewports: four full autoplays (timed), rapid scenario switching, reset/restart/pause/next/skip, deep links and refresh, the buyer certificate, signed evidence, settlement receipts, reconciliation visibility, explorer URLs (plus a read-only `get_transaction` on public CKB testnet RPC), the read-only creation walkthrough, and no mutation requests or browser errors.
 
 ## Local verification of hosted mode
 
@@ -67,7 +69,8 @@ cd apps/web
 $env:NEXT_PUBLIC_PROOFSLA_MODE = 'recorded'
 npm run build
 npx next start -p 3000
-# Open /demo. The live option is disabled and A–D load without the API on :8000.
+# Open /demo. The guided replay plays A–D from static recorded JSON without the API on :8000.
+# Without NEXT_PUBLIC_PROOFSLA_MODE=recorded, /demo also shows the live testnet runner for the local nodes.
 ```
 
 ## Known notes

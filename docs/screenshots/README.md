@@ -46,8 +46,8 @@ Recorded scenario A: receiver-confirmed **Paid**. This is a recorded receipt fro
 
 ![Settlement receipt](07-settlement-receipt.png)
 
-## 8. Interactive judge demo
+## 8. Guided demo
 
-Scenario A loaded from recorded artifacts of the 13 Dec scripted run (commitment `6fccef38…`), which is a different record from the 15 Dec capture in images 2 and 4–7. The page labels the live-testnet option as disabled on the public host. Scenarios A–D replay stored records. A replay is **not** a newly executed payment.
+Scenario A of the guided replay, paused mid-run: the 1 CKB hold is funded (`Received`) and the two demo probes' signed HTTP 503 observations are on screen. Every step, timestamp, hash and signature comes from the 15 Dec capture (commitment `4ec59686…`, the same record as images 5–7). The replay is labelled as recorded and is **not** a newly executed payment.
 
-![Judge demo](08-judge-demo.png)
+![Guided demo](08-judge-demo.png)

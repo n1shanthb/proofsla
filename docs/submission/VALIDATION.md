@@ -37,7 +37,7 @@ Four scenarios are driven by `scripts/demo/run_e2e.py` against real Fiber nodes.
 
 ### Live judge-demo capture, 15 Dec 2026
 
-A later capture drove the judge-demo flow live against the local API and testnet nodes. The four commitments, signed observations and events were exported read-only and sanitized to [`capture-20261215T061041Z/scenarios.json`](../../apps/web/public/recorded/capture-20261215T061041Z/scenarios.json). The public site's workspace, commitment, buyer, verification and settlement pages show these four commitments. The interactive **judge demo** page replays a different record, the 13 Dec scripted run `e2e-20261213T143216Z` (its scenario A is commitment `6fccef38-f2ac-4c6f-b548-307cf78c9960`).
+A later capture drove the judge-demo flow live against the local API and testnet nodes. The four commitments, signed observations and events were exported read-only and sanitized to [`capture-20261215T061041Z/scenarios.json`](../../apps/web/public/recorded/capture-20261215T061041Z/scenarios.json). The public site's workspace, commitment, buyer, verification and settlement pages show these four commitments. The **guided demo** (`/demo`) replays the same four 15 Dec commitments step by step; every step it shows is a stored event, signed observation or final readback from that file. Scenario B's cancel readback in this capture shows offered TLC `0x0` before and after, so the demo says capacity restoration is not demonstrated by that run and cites the 13 Dec scripted readback (`B-healthy-cancel/06-cancel.json`, offered TLC `0x5f5e100` → `0x0`) instead.
 
 | Scenario | Commercial | Evidence | Fiber | Commitment id |
 |---|---|---|---|---|
@@ -75,7 +75,7 @@ This capture is database state, not a full RPC transcript, so it carries less ra
 - **Liquidity is finite and easily starved.** A paid rebate consumes outbound balance. An unresolved (`UNKNOWN`) hold keeps liquidity offered until its decision deadline plus cleanup. This failed three 14 Dec runs.
 - **Post-deadline cleanup exists** (`POST /commitments/{id}/cleanup-expired-hold`) and refuses before the deadline. A cancelled hold's TLC can still persist until its timelock.
 - **Second channel.** A second private channel (`0x51756827…`, 100 CKB) was opened on 14 Dec to work around a stuck TLC. A third channel was accepted but had no vendor balance and is unusable.
-- **The public site does not run live Fiber.** It serves the 13 Dec scripted run (`e2e-20261213T143216Z`, used by the judge demo), the 15 Dec capture (used by the workspace pages), and a 13 Dec Fiber status snapshot, all labelled recorded. A visitor cannot create a payment. Replay is not a new payment.
+- **The public site does not run live Fiber.** It serves the 15 Dec capture (used by the guided demo and the workspace pages), the 13 Dec scripted run (`e2e-20261213T143216Z`, also listed in the workspace), and a 13 Dec Fiber status snapshot, all labelled recorded. A visitor cannot create a payment. Replay is not a new payment.
 - **No live node is claimed to be running now.** Current channel liquidity was not re-checked for this submission.
 - **Probes are operator-controlled** demo processes, not independent monitors.
 - **Not implemented:** rolling monthly coverage, dispute resolution, authenticated multi-tenant API, buyer-operated probes.
