@@ -8,6 +8,7 @@ import type { Commitment, Verdict } from "@/lib/types";
 import { isPaidRebate, isFundedCoverage } from "@/lib/types";
 import { formatCkb, formatTs } from "@/lib/utils";
 import { isRecordedHostMode } from "@/lib/runtime";
+import { recordedEvents, type RecordedEvent } from "@/lib/recorded-api";
 import { Card, Eyebrow } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -23,14 +24,18 @@ export default function BuyerCommitmentPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const recorded = isRecordedHostMode();
+  const [events, setEvents] = useState<RecordedEvent[]>([]);
+
   const load = useCallback(async () => {
     setError(null);
     try {
       setCommitment(await api.getCommitment(id));
+      if (recorded) setEvents(await recordedEvents(id));
     } catch (e) {
       setError(e instanceof ApiError ? e.body : "Failed to load");
     }
-  }, [id]);
+  }, [id, recorded]);
 
   useEffect(() => {
     void load();
@@ -58,8 +63,11 @@ export default function BuyerCommitmentPage() {
   if (!commitment) return null;
 
   const c = commitment;
-  const recorded = isRecordedHostMode();
   const primary = primaryResult(c);
+  const evaluated = events.filter((e) => e.kind === "evaluated");
+  const evaluatedAt = evaluated.length ? evaluated[evaluated.length - 1].created_at : null;
+  const receivedAt = events.find((e) => e.kind === "funded_received")?.created_at ?? null;
+  const paidAt = events.find((e) => e.kind === "settled_paid")?.created_at ?? null;
 
   return (
     <div className="space-y-6">
@@ -143,10 +151,34 @@ export default function BuyerCommitmentPage() {
               <p>
                 Evidence: <strong className="text-ink">{verdict?.verdict ?? c.evidence_verdict}</strong>
               </p>
-              <p>
-                Verified at:{" "}
-                <strong className="text-ink">{verifiedAt ? formatTs(verifiedAt) : "Not run this session"}</strong>
-              </p>
+              {recorded ? (
+                <>
+                  {receivedAt ? (
+                    <p>
+                      Funding Received (recorded): <strong className="text-ink">{formatTs(receivedAt)}</strong>
+                    </p>
+                  ) : null}
+                  <p>
+                    Evidence evaluated (recorded):{" "}
+                    <strong className="text-ink">{evaluatedAt ? formatTs(evaluatedAt) : "time not kept in this artifact"}</strong>
+                  </p>
+                  {paidAt ? (
+                    <p>
+                      Receiver Paid (recorded): <strong className="text-ink">{formatTs(paidAt)}</strong>
+                    </p>
+                  ) : null}
+                  {verifiedAt ? (
+                    <p data-testid="replay-viewed-at">
+                      Replay viewed at: <strong className="text-ink">{formatTs(verifiedAt)}</strong>
+                    </p>
+                  ) : null}
+                </>
+              ) : (
+                <p>
+                  Verified at:{" "}
+                  <strong className="text-ink">{verifiedAt ? formatTs(verifiedAt) : "Not run this session"}</strong>
+                </p>
+              )}
             </div>
             {verdict?.reasons?.length ? (
               <ul className="mt-3 list-inside list-disc text-sm text-muted">
@@ -163,7 +195,7 @@ export default function BuyerCommitmentPage() {
             {error ? <p className="mt-2 text-sm text-danger">{error}</p> : null}
             <p className="mt-4 text-xs text-muted">
               {recorded
-                ? "Recorded evidence: this replays a stored result from a past public-testnet run. It does not query Fiber or re-run the policy."
+                ? "Replays the stored verdict; it does not query Fiber or re-run the policy."
                 : "Cached UI state is not live network state. Verify refreshes Fiber and re-evaluates stored observations."}
             </p>
             {isPaidRebate(c) ? (

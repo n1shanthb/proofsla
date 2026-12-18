@@ -27,24 +27,31 @@ export type RecordedSource = {
   description: string;
 };
 
+export type RecordedEvent = { kind: string; created_at: string; detail: Record<string, unknown> };
+
 type Entry = {
   commitment: Commitment;
   observations: Observation[];
   verdict: Verdict | null;
   reconcile: ReconcileResult | null;
+  events: RecordedEvent[];
   source: RecordedSource;
 };
 
-type CaptureFile = {
-  scenarios: Record<
-    string,
-    {
-      commitment: Commitment;
-      observations: Observation[];
-      verdict: Verdict;
-      events: { kind: string; created_at: string; detail: Record<string, unknown> }[];
-    }
-  >;
+export type CaptureScenario = {
+  commitment: Commitment;
+  observations: Observation[];
+  verdict: Verdict;
+  events: RecordedEvent[];
+};
+
+export type CaptureFile = {
+  run: string;
+  network: string;
+  fiber_version: string;
+  application_git_commit: string;
+  note: string;
+  scenarios: Record<string, CaptureScenario>;
 };
 
 async function getJson<T>(run: string, file: string): Promise<T> {
@@ -99,6 +106,7 @@ async function loadScripted(label: Label): Promise<Entry> {
     observations,
     verdict,
     reconcile,
+    events: [],
     source: {
       label,
       run: SCRIPTED_RUN,
@@ -143,6 +151,7 @@ function loadAll(): Promise<Entry[]> {
                 observations: s.observations,
                 verdict: s.verdict,
                 reconcile,
+                events: s.events,
                 source: {
                   label,
                   run: CAPTURE_RUN,
@@ -180,6 +189,29 @@ export async function recordedSource(id: string): Promise<RecordedSource | null>
   } catch {
     return null;
   }
+}
+
+/** Stored lifecycle events for a recorded commitment (empty when the artifact kept none). */
+export async function recordedEvents(id: string): Promise<RecordedEvent[]> {
+  try {
+    return (await find(id)).events;
+  } catch {
+    return [];
+  }
+}
+
+/** Whether a stored reconciliation result exists for this commitment. */
+export async function hasRecordedReconcile(id: string): Promise<boolean> {
+  try {
+    return (await find(id)).reconcile !== null;
+  } catch {
+    return false;
+  }
+}
+
+/** The 15 Dec judge-demo capture, used verbatim by the guided replay. */
+export async function loadCapture(): Promise<CaptureFile> {
+  return getJson<CaptureFile>(CAPTURE_RUN, "scenarios.json");
 }
 
 export const recordedApi = {

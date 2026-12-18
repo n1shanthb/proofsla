@@ -124,7 +124,7 @@ export default function SettingsPage() {
         </Card>
 
         <Card>
-          <Eyebrow>Channel capacity</Eyebrow>
+          <Eyebrow>{recorded ? "Channel capacity (recorded snapshot, 13 Dec 2026)" : "Channel capacity"}</Eyebrow>
           <div className="mt-3 psla-detail-grid">
             <div>
               <span>Local balance</span>

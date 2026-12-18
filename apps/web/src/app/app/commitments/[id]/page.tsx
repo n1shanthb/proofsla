@@ -6,8 +6,8 @@ import { useParams } from "next/navigation";
 import { api, ApiError } from "@/lib/api";
 import type { Commitment } from "@/lib/types";
 import { isFundedCoverage, isPaidRebate } from "@/lib/types";
-import { nervosExplorerTx } from "@/lib/explorer";
 import { formatCkb, formatTs } from "@/lib/utils";
+import { FundingTxLink } from "@/components/ui/FundingTxLink";
 import { CommitmentActions } from "@/components/CommitmentActions";
 import { CommitmentStatusChips } from "@/components/CommitmentStatusChips";
 import { CopyIdentifier } from "@/components/ui/CopyIdentifier";
@@ -43,8 +43,6 @@ export default function CommitmentDetailPage() {
   const c = commitment;
   const funded = isFundedCoverage(c);
   const paid = isPaidRebate(c);
-  const txUrl = nervosExplorerTx(c.funding_tx_ref);
-
   let coverageLabel = "Not funded";
   if (paid) coverageLabel = "Rebate paid";
   else if (c.fiber_status === "CANCELLED") coverageLabel = "Hold cancelled";
@@ -144,17 +142,10 @@ export default function CommitmentDetailPage() {
               ) : (
                 <p className="text-sm text-muted">No invoice hash yet</p>
               )}
-              {txUrl ? (
-                <p className="text-sm">
-                  On-chain funding tx:{" "}
-                  <a href={txUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary hover:underline">
-                    Explorer
-                  </a>
-                  <span className="text-muted"> — distinct from off-chain Fiber settlement</span>
-                </p>
-              ) : (
-                <p className="text-sm text-muted">No funding tx ref on record</p>
-              )}
+              <FundingTxLink fundingRef={c.funding_tx_ref} />
+              <p className="text-xs text-muted">
+                The channel funding transaction is on-chain; the rebate itself moves off-chain inside the Fiber channel.
+              </p>
               {c.channel_id ? <CopyIdentifier label="Channel" value={c.channel_id} /> : null}
             </div>
           </Card>

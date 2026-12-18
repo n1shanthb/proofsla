@@ -5,8 +5,9 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { api, ApiError } from "@/lib/api";
 import type { Commitment, Observation, Verdict } from "@/lib/types";
-import { nervosExplorerTx } from "@/lib/explorer";
+import { recordedEvents } from "@/lib/recorded-api";
 import { isRecordedHostMode } from "@/lib/runtime";
+import { FundingTxLink } from "@/components/ui/FundingTxLink";
 import { formatTs, shortId } from "@/lib/utils";
 import { CommitmentStatusChips } from "@/components/CommitmentStatusChips";
 import { CopyIdentifier } from "@/components/ui/CopyIdentifier";
@@ -26,16 +27,25 @@ export default function VerificationDetailPage() {
   const [rawOpen, setRawOpen] = useState(false);
   const [busy, setBusy] = useState(false);
 
+  const recorded = isRecordedHostMode();
+  const [evaluatedAt, setEvaluatedAt] = useState<string | null>(null);
+
   const load = useCallback(async () => {
     setError(null);
     try {
       const [c, obs] = await Promise.all([api.getCommitment(id), api.listObservations(id)]);
       setCommitment(c);
       setObservations(obs);
+      if (recorded) {
+        // Stored verdict and evaluation time from the original run; nothing is re-evaluated.
+        setVerdict(await api.evaluate(id));
+        const evaluated = (await recordedEvents(id)).filter((e) => e.kind === "evaluated");
+        setEvaluatedAt(evaluated.length ? evaluated[evaluated.length - 1].created_at : null);
+      }
     } catch (e) {
       setError(e instanceof ApiError ? e.body : "Not found");
     }
-  }, [id]);
+  }, [id, recorded]);
 
   useEffect(() => {
     void load();
@@ -72,8 +82,6 @@ export default function VerificationDetailPage() {
   if (!commitment) return null;
 
   const c = commitment;
-  const recorded = isRecordedHostMode();
-  const txUrl = nervosExplorerTx(c.funding_tx_ref);
   const displayVerdict = verdict?.verdict ?? c.evidence_verdict;
   const reasons = verdict?.reasons ?? [];
 
@@ -143,9 +151,16 @@ export default function VerificationDetailPage() {
               <StatusBadge tone={evidenceTone(displayVerdict)} className="text-sm">
                 {displayVerdict}
               </StatusBadge>
-              <Button variant="secondary" disabled={busy} onClick={evaluate}>
-                {busy ? "Evaluating…" : recorded ? "Show recorded verdict" : "Re-evaluate"}
-              </Button>
+              {recorded ? (
+                <span className="text-xs text-muted">
+                  Evaluated at {evaluatedAt ? formatTs(evaluatedAt) : "— (time not kept in this artifact)"} · policy{" "}
+                  {c.policy_version}
+                </span>
+              ) : (
+                <Button variant="secondary" disabled={busy} onClick={evaluate}>
+                  {busy ? "Evaluating…" : "Re-evaluate"}
+                </Button>
+              )}
             </div>
             {reasons.length > 0 ? (
               <ul className="mt-4 list-inside list-disc text-sm text-muted">
@@ -155,7 +170,8 @@ export default function VerificationDetailPage() {
               </ul>
             ) : (
               <p className="mt-3 text-sm text-muted">
-                Run evaluate to refresh reason codes. Stored verdict: <strong>{c.evidence_verdict}</strong>.
+                {recorded ? "No reason codes were kept for this record." : "Run evaluate to refresh reason codes."}{" "}
+                Stored verdict: <strong>{c.evidence_verdict}</strong>.
               </p>
             )}
           </Card>
@@ -214,14 +230,9 @@ export default function VerificationDetailPage() {
           <Card>
             <Eyebrow>Invoice & funding</Eyebrow>
             {c.invoice_hash ? <CopyIdentifier label="Invoice hash" value={c.invoice_hash} full /> : <p className="text-sm text-muted">No invoice</p>}
-            {txUrl ? (
-              <p className="mt-3 text-sm">
-                Funding tx:{" "}
-                <a href={txUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary hover:underline">
-                  Explorer
-                </a>
-              </p>
-            ) : null}
+            <div className="mt-3">
+              <FundingTxLink fundingRef={c.funding_tx_ref} />
+            </div>
             <p className="mt-4 text-xs text-muted">
               <Link href={`/buyer/${id}`} className="text-primary hover:underline">
                 Buyer certificate

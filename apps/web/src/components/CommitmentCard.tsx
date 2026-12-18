@@ -15,10 +15,7 @@ export function CommitmentCard({ commitment }: { commitment: Commitment }) {
   const funded = isFundedCoverage(commitment);
   const paid = isPaidRebate(commitment);
 
-  let hint = "Awaiting funding";
-  if (paid) hint = "Rebate paid — view receipt";
-  else if (funded) hint = "Funded coverage — manage lifecycle";
-  else if (commitment.fiber_status === "OPEN") hint = "Hold open — confirm Received to fund";
+  const hint = commitmentHint(commitment, funded, paid);
 
   return (
     <Card className="transition hover:border-primary/30 hover:shadow-md">
@@ -54,4 +51,18 @@ export function CommitmentCard({ commitment }: { commitment: Commitment }) {
       </div>
     </Card>
   );
+}
+
+export function commitmentHint(c: Commitment, funded: boolean, paid: boolean): string {
+  if (paid) return "Rebate paid — view receipt";
+  if (c.commercial_status === "CANCELLED" || c.fiber_status === "CANCELLED") return "Hold cancelled — no payout";
+  if (c.fiber_status === "EXPIRED" || c.commercial_status === "EXPIRED") return "Hold expired — no payout";
+  if (c.commercial_status === "UNRESOLVED") return "Unresolved — needs reconciliation";
+  if (c.commercial_status === "SETTLED") return "Settled — confirm receiver Paid";
+  if (funded && c.evidence_verdict === "UNKNOWN" && c.commercial_status === "ACTIVE") {
+    return "Funded — evidence inconclusive, no payout";
+  }
+  if (funded) return "Funded coverage — manage lifecycle";
+  if (c.fiber_status === "OPEN") return "Hold open — not funded until Received";
+  return "Awaiting funding";
 }
