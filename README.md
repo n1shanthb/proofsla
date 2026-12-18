@@ -1,157 +1,227 @@
-# ProofSLA
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="apps/web/public/brand/wordmark-white.svg">
+    <img src="apps/web/public/brand/wordmark.svg" alt="ProofSLA" height="56">
+  </picture>
+</p>
 
-**Performance promises, backed by money.**
+<p align="center"><strong>Performance promises, backed by money.</strong></p>
 
-ProofSLA lets a vendor fund a **capped rebate as a Fiber hold invoice before a coverage window**. Qualifying contractual breach under a deterministic evidence policy → buyer settlement with receiver **Paid** readback. Healthy window → cancel hold and restore payer capacity when Fiber readback confirms it (cancel ≠ assumed restore).
+<p align="center">
+  <a href="https://proofsla-chi.vercel.app"><img src="docs/screenshots/01-landing.png" alt="ProofSLA landing page: a funded service commitment" width="900"></a>
+</p>
 
-This repository is a **public CKB testnet research prototype** for the Fiber Network Product Hackathon — not insurance, not a regulated guarantee, and not production financial infrastructure.
+<p align="center">
+  <a href="https://proofsla-chi.vercel.app"><strong>Live recorded demo</strong></a> ·
+  <a href="https://proofsla-chi.vercel.app/demo">Judge demo</a> ·
+  <a href="docs/submission/VALIDATION.md">Validation</a> ·
+  <a href="docs/submission/FIBER_SYSTEM_DESIGN.md">Fiber design</a> ·
+  <a href="docs/submission/CKBOOST_LINKS.md">CKBoost link map</a>
+</p>
 
-## Status (2026-12-14)
+> **Testnet research prototype.** Public CKB testnet only, Fiber Network Node v0.10.1, free faucet assets. Not insurance, not a regulated guarantee, not a licensed financial product, and not production financial infrastructure. The public website replays **recorded** testnet evidence; it cannot start a payment.
 
-| Gate | Result | Evidence |
+## 1. Overview
+
+ProofSLA lets an API vendor **fund a capped rebate before a coverage window** as a Fiber **hold invoice**. If agreed, signed evidence shows a contractual breach inside the decision window, the rebate settles to the buyer. If the window is healthy, the hold is cancelled and the vendor's channel liquidity is released. If the evidence is missing, stale or conflicting, nothing settles.
+
+Monitoring is only an input. The product is the funded commitment lifecycle, and three states are kept apart so one flag never stands for all of them:
+
+| Dimension | Values |
+|---|---|
+| Commercial commitment | created, funded, active, settled, cancelled, … |
+| Evidence verdict | `HEALTHY`, `BREACHED`, `UNKNOWN` |
+| Fiber payment | `Open`, `Received`, `Paid`, `Cancelled`, `Expired` |
+
+## 2. Live deployment
+
+**https://proofsla-chi.vercel.app** is a **recorded-evidence** site. It serves sanitized records of past public-testnet runs and exposes no Fiber RPC, no mutation API, no keys and no preimages. A banner on every page says so. A replay is not a newly executed payment.
+
+Checked in a fresh browser context on 18 Dec 2026: 19 routes at desktop and mobile widths, scenarios A–D, no loopback or third-party requests, no non-GET requests, no failed assets, no dev overlays. Details: [VALIDATION.md](docs/submission/VALIDATION.md#1-latest-results-re-run-18-dec-2026).
+
+## 3. Demo video
+
+Not published yet. A local cut exists but has not been uploaded. A public link will be added here when it is.
+
+## 4. The real-world problem
+
+Where AI inference and API vendors publish SLA compensation at all, it is a **service credit applied to future bills**, capped (25–50% of the month's bill in the schedules I read), claimed by the customer inside a short window (24 hours at Baseten, 30 days at Mistral and Google), and measured from the vendor's own records. The buyer has to trust that the vendor will pay. A reviewer in procurement has no way to see that money stands behind the promise. Source terms and dates are in [MARKET_RESEARCH.md](docs/submission/MARKET_RESEARCH.md).
+
+## 5. Value proposition
+
+- **Vendor:** a concrete, checkable commitment for enterprise sales and renewals, with a fixed, pre-funded cap on exposure.
+- **Buyer:** a visible `Received` hold before coverage starts, a deterministic payout rule they can inspect, and no claim to file.
+- **Honest limit:** the vendor pays a real liquidity cost, because a hold locks outbound channel capacity for its duration.
+
+## 6. Target customers
+
+Head of enterprise sales, sales engineering, or commercial operations at **independent AI inference and API providers** in the US, UK and Western Europe that sell enterprise contracts. Not hyperscalers, not frontier labs, not pay-as-you-go developers. See [BUSINESS_PLAN.md](docs/submission/BUSINESS_PLAN.md).
+
+## 7. Market research
+
+Desk research on 15 providers' public SLA and compensation terms: five publish a tiered credit schedule I could read, one (OpenAI Scale Tier) publishes an SLA without public credit amounts, and the remainder state no uptime commitment in the public terms I reviewed. This shows friction in contract text. It does **not** show demand for ProofSLA.
+
+![Market research summary](docs/submission/01-market-research.png)
+
+Full table, sources and limits: [MARKET_RESEARCH.md](docs/submission/MARKET_RESEARCH.md).
+
+## 8. TAM / SAM / SOM (illustrative assumptions)
+
+![TAM SAM SOM](docs/submission/02-tam-sam-som.png)
+
+| | Assumption | Result |
 |---|---|---|
-| Fiber technical gate | PASS | `evidence/testnet/gate-20261213T133444Z/` |
-| Capacity reuse strengthen | PASS | `evidence/testnet/strengthen-20261213T142514Z/` |
-| Scripted e2e A–D | PASS (2026-12-13) | `evidence/testnet/e2e-20261213T143216Z/` |
-| Fresh live fund (audit day) | **BLOCKED** | stuck offered TLC / outbound liquidity 0 |
-| Unit tests | 10 passed | `tests/unit` |
-| Frontend production build | PASS | `apps/web` |
-| Submission readiness audit | **NOT READY** | `FINAL_SUBMISSION_AUDIT.md` |
+| TAM | 3,000 global eligible providers × $6,000/yr | $18M |
+| SAM | 500 US, UK and Western European providers × $6,000/yr | $3M |
+| SOM | 20 paying providers × $6,000/yr (three-year objective) | $120K |
 
-## Problem and market
+The provider counts and the $6,000 price are **placeholders, not measurements**. No customer traction is implied.
 
-Enterprise buyers of AI inference / API capacity still get discretionary SLA credits. ProofSLA targets vendor commercial teams who need an **upfront funded, machine-checkable** rebate commitment with receiver-confirmed Fiber settlement — a sales differentiator that accepts **real liquidity lock cost** on the vendor channel.
+## 9. Competition and differentiation
 
-There is **no public list price** in this repository. Do not invent $699/month or ARR figures for judges.
+| Alternative | Difference |
+|---|---|
+| Vendor SLA credits | Paid after a claim, as credit, from the vendor's own measurements. ProofSLA funds before the window and pays on signed evidence. |
+| Parametric SLA insurance (for example [Parametrix](https://www.parametrixinsurance.com)) | A licensed insurer covers the vendor's exposure. Stronger counterparty and regulation than ProofSLA. ProofSLA is vendor-funded, has no insurer, and is not a substitute. |
+| Monitoring and status pages | Evidence only. They move no money. |
 
-### Judge FAQ (critical objections)
+## 10. Product-market-fit hypothesis
 
-See **`docs/JUDGE_FAQ.md`** for:
+Independent inference vendors that stall enterprise deals over reliability risk will pay a modest software fee to attach a funded, verifiable rebate to a coverage window, and their buyers will find a visible funded hold more credible than a credit clause. **Untested.** The assumptions and the tests that would check them are in [BUSINESS_PLAN.md §4](docs/submission/BUSINESS_PLAN.md#4-product-market-fit-hypothesis).
 
-1. Probe key control vs organizational independence  
-2. Fiber invoice expiry / TLC timelock vs monthly rolling coverage (**renewal not implemented**)  
-3. Commercial incentives and liquidity costs  
-4. `UNKNOWN` ≠ settle and ≠ SLA met; proposed dispute escalation (future)
+## 11. Technical validation
 
-## Architecture
+| Check | Result |
+|---|---|
+| Unit tests | 10 passed (re-run 18 Dec 2026) |
+| Public deployment, fresh browser | 0 problems, 19 routes × desktop and mobile, scenarios A–D |
+| Failure matrix | 9 of 9 expected outcomes |
+| Restart persistence | Settled state and invoice hash survive an API restart; no second payment |
+| Live testnet, 13 Dec | Gate, capacity reuse and scripted A–D all pass |
+| Live testnet, 14 Dec | A, B and D each pass in different runs; **no single post-fix run has all four**. Three runs failed on starved liquidity. |
+| Live judge-demo capture, 15 Dec | A paid, B cancelled, C unresolved `Received`, D replay with no second payment |
+
+![Testnet validation](docs/submission/04-testnet-validation.png)
+
+*The graphic summarizes the 14 Dec audit at `b0c5917`. The later runs, failures and blockers are in [VALIDATION.md](docs/submission/VALIDATION.md), which governs where they differ.*
+
+## 12. Product screenshots
+
+Real captures from the public deployment at 1440×900. Full gallery: [docs/screenshots](docs/screenshots/README.md).
+
+| Funded commitment (Fiber `Received`, evidence `UNKNOWN`) | Signed evidence inspection |
+|---|---|
+| ![Funded commitment](docs/screenshots/04-funded-commitment.png) | ![Signed evidence](docs/screenshots/06-signed-evidence.png) |
+| **Buyer verification (recorded breach)** | **Settlement receipt (receiver-confirmed `Paid`)** |
+| ![Buyer verification](docs/screenshots/05-buyer-verification.png) | ![Settlement receipt](docs/screenshots/07-settlement-receipt.png) |
+
+## 13. Onboarding and go-to-market (proposed)
+
+Design-partner pilots with two or three independent inference vendors, sales-engineering led, one funded window per evaluation or renewal. Target onboarding: connect a Fiber node, choose an endpoint and policy, register probe identities, share a buyer verification link. Today the setup is local and operator-run. No outreach has been made. See [BUSINESS_PLAN.md](docs/submission/BUSINESS_PLAN.md).
+
+## 14. Revenue model and sustainability (hypothesis)
+
+A per-vendor software subscription (the $6,000/yr placeholder above), possibly with per-commitment tiers. The rebate is the vendor's money, not ProofSLA revenue, and ProofSLA takes no custody or float. At the SOM scenario the business is small; it is a floor to test, not a growth plan. Pricing and demand are **not validated**.
+
+## 15. Fiber integration and architecture
+
+![Fiber system design](docs/submission/03-fiber-system-design.png)
+
+Native Fiber JSON-RPC, no SDK. Separately keyed **vendor** and **buyer** nodes with separate databases, RPC ports and invoice namespaces:
+
+| Step | Fiber call | ProofSLA rule |
+|---|---|---|
+| Create | `new_invoice` with a verifier-generated `payment_hash` | The vendor never holds the preimage. Invoice and policy are bound to one commitment. |
+| Fund | `send_payment`, then `get_invoice` | **`Open` is not funded.** Only a `Received` readback marks funded. |
+| Breach | `settle_invoice` | Preimage released only to a scoped settlement adapter after `BREACHED` inside the decision window. Counts as paid only when the receiver reads `Paid`. |
+| Healthy | `cancel_invoice`, then `list_channels` | Capacity is reported restored only if offered TLC clears on readback. |
+| Conflict | none | `UNKNOWN` never settles. |
+| Lost acknowledgement | `get_invoice`, `get_payment` | Reconcile the original payment; never create a second one. |
+
+Invoice expiry, the application decision deadline and the TLC timelock are three different clocks. Full design, state semantics and limits: [FIBER_SYSTEM_DESIGN.md](docs/submission/FIBER_SYSTEM_DESIGN.md).
+
+## 16. Technical implementation
 
 | Area | Stack |
 |---|---|
-| Web | Next.js 15, TypeScript, Tailwind, Gradient Tech UI kit |
-| API | Python FastAPI, Pydantic, SQLite |
-| Settlement | Fiber Network Node **v0.10.1** JSON-RPC (testnet) |
-| Evidence | Dual Ed25519 demo probes + `availability-v1` verifier |
+| Web | Next.js 15.5, TypeScript, Tailwind, a custom "Gradient Tech" component kit |
+| API | Python 3.11, FastAPI, Pydantic, SQLite |
+| Settlement | Fiber Network Node **v0.10.1** JSON-RPC, public testnet |
+| Evidence | Two separately keyed demo probe processes, Ed25519 signatures, deterministic `availability-v1` policy (no LLM) |
+| Public host | Vercel, recorded-only (`NEXT_PUBLIC_PROOFSLA_MODE=recorded`) |
+| Tests | pytest, a deployment verification script (Playwright), scripted live testnet scenarios |
 
-Three state dimensions stay separate: commercial lifecycle, evidence verdict (`HEALTHY`/`BREACHED`/`UNKNOWN`), Fiber payment (`Open`/`Received`/`Paid`/`Cancelled`/`Expired`). **Open ≠ funded.**
+## 17. Reproducible local setup
 
-```
-Vendor node (:8227) --hold payment--> Buyer node (:8237)
-API (:8000) binds commitment ↔ invoice hash ↔ verifier preimage
-Web (:3000) · Demo endpoint (:8100) · Recorded evidence under evidence/testnet/
-```
+Requires Python 3.11, Node 22+, and Fiber v0.10.1 binaries. Windows commands shown, since that is what was used.
 
-## Actual Fiber integration
-
-- Separate vendor and buyer identities/channels.
-- Hold invoice: create Open → send → require **Received** readback before FUNDED.
-- Default invoice `expiry` **1 hour** (`0xe10`); hold bounded by invoice expiry and TLC expiry (Fiber v0.10.1).
-- Breach path: authorize only on **BREACHED** → release verifier preimage → require **Paid** readback.
-- Healthy path: cancel invoice → measure offered TLC clear / capacity restore.
-- Conflict / missing evidence → **UNKNOWN** → no payout; post-deadline cleanup is not a healthy success.
-- Replay: reconcile original payment hash; `second_payment_created=false`.
-- Mainnet disabled in config.
-
-Details: `docs/fiber-integration.md`, `docs/architecture-trust-model.md`, `docs/state-transitions.md`, `docs/api.md`.
-
-## Screenshots
-
-| Page | Path |
-|---|---|
-| Landing / workspace / demo | `evidence/frontend-screenshots/` |
-| Audit captures (prod build) | `evidence/audit-20261214/screenshots/` |
-| Phase 3.1 visual | `evidence/frontend-screenshots/phase-3.1/` |
-
-## Setup (Windows host used for development)
-
-Pinned: Fiber **0.10.1**, Python **3.11**, Node **22+**.
+**Run the public recorded site locally (no Fiber needed):**
 
 ```powershell
-# 1) Fiber nodes (does not reset funded channel state)
-powershell -File scripts/setup/start-windows-nodes.ps1
-
-# 2) API
-cd apps/api
-python -m pip install -r requirements.txt
-python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
-
-# 3) Demo endpoint (controlled outage helper)
-# start per docs / scripts used in e2e (port 8100)
-
-# 4) Web
 cd apps/web
-npm install
+npm ci
+$env:NEXT_PUBLIC_PROOFSLA_MODE = 'recorded'
 npm run build
-npx next start -p 3000
+npx next start -p 3000      # open http://127.0.0.1:3000/demo
 ```
 
-Environment: copy `.env.example` patterns; never commit `.env` or `secrets/`.
-
-### Tests
+**Unit tests:**
 
 ```powershell
+python -m pip install -r apps/api/requirements.txt pytest
 python -m pytest tests/unit -q
-# Live testnet (requires usable outbound liquidity):
-python scripts/demo/run_e2e.py all
 ```
 
-### Judge demo
+**Live testnet stack** (needs faucet CKB, two Fiber nodes and a funded channel; see [`docs/fiber-integration.md`](docs/fiber-integration.md)):
 
-- Open `http://127.0.0.1:3000/demo`
-- **RECORDED**: sanitized `e2e-20261213T143216Z` (read-only; works without Fiber)
-- **LIVE**: real fund/settle when outbound liquidity is usable
+```powershell
+powershell -File scripts/setup/start-windows-nodes.ps1       # vendor :8227, buyer :8237
+cd apps/api; python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+cd apps/web; npm run build; npx next start -p 3000            # live mode: no recorded flag
+python scripts/demo/run_e2e.py all                            # needs usable outbound liquidity
+```
 
-**Submission priority:** record the genuine local testnet demo (`docs/DEMO_RECORDING_SCRIPT.md`), then deploy recorded-only hosting (`docs/HOSTED_RECORDED_DEPLOY.md`) after approval.
+Start from `.env.example` (and `apps/web/.env.recorded.example` for the recorded site) and never commit `.env` or `secrets/`. Do not expose the local API: it has no authentication.
 
-## Demo scenarios
+## 18. Security, trust model and limits
 
-| ID | Intent |
+- **Not trustless.** The buyer node keeps `cancel_invoice`. The verifier stores preimages on local disk; compromising it compromises settlement authority.
+- **Probes are operator-controlled demonstration processes**, separately keyed but run by one operator. They are not commercially independent monitors.
+- **Missing, stale or conflicting evidence never settles** and never counts as healthy.
+- **Holds are short** (one-hour invoice expiry by default). Rolling monthly coverage is **proposed, not implemented**.
+- **Dispute resolution is proposed, not implemented.**
+- **Liquidity is finite.** A hold locks outbound capacity, a paid rebate consumes it, and an unresolved hold starved three runs on 14 Dec.
+- **No authentication** on the local API. The public site has no API.
+- **Mainnet is disabled** in configuration. Free testnet assets only.
+- **Regulatory:** testnet research prototype. Not insurance, not a guarantee, not a licensed financial product.
+- Secret scan: 0 hits on the tree and on all 31 prior commits. `npm audit` reports one high and one moderate finding in a `postcss` copy nested in Next.js; the fix needs a major upgrade.
+
+More: [SECURITY_AND_LIMITATIONS.md](SECURITY_AND_LIMITATIONS.md), [docs/JUDGE_FAQ.md](docs/JUDGE_FAQ.md).
+
+## 19. Roadmap
+
+Proposed, in this order: buyer-operated and neutral probes with keys bound into the commitment; authenticated multi-tenant API; rolling monthly coverage with renewal and gap alerts; dispute escalation; customer discovery and design-partner pilots; legal review and a fiat-facing experience. Mainnet only with explicit human approval. Table with states: [BUSINESS_PLAN.md §8](docs/submission/BUSINESS_PLAN.md#8-roadmap).
+
+## 20. Team
+
+Solo founder: **Nishanth** ([@n1shanthb](https://github.com/n1shanthb)). Design, engineering, research and demo production by one person with AI coding assistance. No other team members, advisors or customers are claimed.
+
+## 21. Supporting evidence
+
+| What | Where |
 |---|---|
-| A | Qualifying breach → receiver Paid |
-| B | Healthy → cancel → capacity restore |
-| C | Conflicting evidence → UNKNOWN → no payout |
-| D | Replay settle → no second payment |
+| Testnet run evidence (sanitized RPC and API readbacks) | [`evidence/testnet/`](evidence/testnet/) |
+| Audit evidence | [`evidence/audit-20261214/`](evidence/audit-20261214/) |
+| Validation record, including failures | [`docs/submission/VALIDATION.md`](docs/submission/VALIDATION.md) |
+| Fiber design | [`docs/submission/FIBER_SYSTEM_DESIGN.md`](docs/submission/FIBER_SYSTEM_DESIGN.md) |
+| Market research | [`docs/submission/MARKET_RESEARCH.md`](docs/submission/MARKET_RESEARCH.md) |
+| Business plan | [`docs/submission/BUSINESS_PLAN.md`](docs/submission/BUSINESS_PLAN.md) |
+| Screenshot gallery | [`docs/screenshots/`](docs/screenshots/README.md) |
+| CKBoost question map | [`docs/submission/CKBOOST_LINKS.md`](docs/submission/CKBOOST_LINKS.md) |
+| Audit reports | [`FINAL_SUBMISSION_AUDIT.md`](FINAL_SUBMISSION_AUDIT.md), [`FIBER_EVIDENCE_REPORT.md`](FIBER_EVIDENCE_REPORT.md) |
+| Audited baseline | commit `b0c5917`, tag `audit-20261214` |
+| Fiber docs | [fiber.world/docs](https://www.fiber.world/docs), [hold invoices](https://www.fiber.world/docs/concept/payments/hold-invoice) |
 
-## Known limitations
+## 22. Honest status
 
-- Testnet only; faucet CKB; no real-value settlement.
-- Demo probe signing keys are **operator-controlled** — cryptographically authentic, not org-independent monitors.
-- Recipient `cancel_invoice` capability ⇒ not trustless.
-- Unauthenticated local mutation API — **do not expose publicly**.
-- Live outbound may be zero while offered/Inflight TLC remains after cancel.
-- Invoice holds are short by default; **monthly rolling renewal is not implemented**.
-- Neutral dispute desk is proposed only (`docs/JUDGE_FAQ.md`).
-- Hosted public live Fiber demo is optional; recorded host + video is the safe submission path.
-
-## Commercial hypothesis
-
-Vendors adopt **independently verifiable, upfront funded rebates** to win enterprise contracts that reject discretionary credits — while accepting channel liquidity lock as a cost of the promise. ProofSLA is commercial trust infrastructure, not an uptime dashboard. See `docs/JUDGE_FAQ.md` and `SUBMISSION_CHECKLIST.md` for claim hygiene.
-
-## Roadmap (post-MVP)
-
-Buyer/neutral probe key custody, multi-window renewal for long SLAs, dispute escalation, AuthN, multi-channel liquidity ops, latency/throughput policies, mainnet only with explicit human approval.
-
-## Audit deliverables
-
-- `FINAL_SUBMISSION_AUDIT.md`
-- `UI_FUNCTIONALITY_MATRIX.md`
-- `FIBER_EVIDENCE_REPORT.md`
-- `SECURITY_AND_LIMITATIONS.md`
-- `docs/audit/PERFORMANCE_RESULTS.json`
-- `SUBMISSION_CHECKLIST.md`
-
-## Links
-
-- Fiber docs: https://www.fiber.world/docs
-- Hold invoices: https://www.fiber.world/docs/concept/payments/hold-invoice
-- Faucet: https://faucet.nervos.org
-- Hackathon: https://talk.nervos.org/t/show-me-the-use-case-fiber-network-product-hackathon-announcement/11371
+What is true today: the funded-commitment lifecycle works end to end on public testnet, with the failures and liquidity limits listed above. What is not: demand, pricing, independent monitoring, monthly coverage, dispute handling, authentication, or any production readiness. The earlier "NOT READY" verdict in [`FINAL_SUBMISSION_AUDIT.md`](FINAL_SUBMISSION_AUDIT.md) is the 14 Dec state, kept as history.

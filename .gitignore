@@ -64,3 +64,9 @@ Thumbs.db
 # Evidence may contain RPC dumps — allow sanitized only via review
 evidence/testnet/raw-unsanitized/
 secrets/
+
+# Local video production workspaces and downloaded archives (not part of the submission repo)
+demo-film/
+demo-film-v2/
+*.zip
+.vercel/
