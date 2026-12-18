@@ -69,3 +69,14 @@ Script only (no fabricated video): `docs/DEMO_RECORDING_SCRIPT.md`.
 ## Verdict
 
 **NOT READY** until: (1) contiguous live A–B–D–C after hold cleanup, (2) public recorded host published with approval, (3) demo video recorded by human.
+
+---
+
+## Update, 2026-12-18
+
+This document is the 14 Dec snapshot above. Later state:
+
+- **P0-2 public hosting:** done. Recorded-only deployment at https://proofsla-chi.vercel.app, verified in a fresh browser context. See `docs/HOSTED_RECORDED_DEPLOY.md` and `docs/submission/VALIDATION.md`.
+- **Live regression:** the 14 Dec runs above are unchanged. A live judge-demo capture on 15 Dec produced A (paid), B (cancelled), C (unresolved Received), D (replay, no second payment); it is bundled sanitized under `apps/web/public/recorded/capture-20261215T061041Z/`. A single run with all of A–B–C–D passing after the fixes was not recorded.
+- **Demo video:** a local cut exists; it is not published.
+- The "NOT READY" verdict above is historical. Open items are listed in `docs/submission/VALIDATION.md` section 7.
