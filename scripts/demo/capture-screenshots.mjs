@@ -45,12 +45,13 @@ await shot(`/app/commitments/${C}`, "04-funded-commitment.png");
 await shot(`/buyer/${A}`, "05-buyer-verification.png");
 await shot(`/app/verification/${A}`, "06-signed-evidence.png");
 await shot(`/app/settlements/${A}`, "07-settlement-receipt.png");
-await shot("/demo", "08-judge-demo.png", async () => {
-  await page.getByRole("button", { name: "A · Qualifying breach" }).click();
-  await page.getByRole("button", { name: "Load recorded scenario" }).click();
-  await page.getByText("Sanitized artifact loaded (not a new payment)").waitFor({ timeout: 15000 });
-  await page.getByText("Scenario", { exact: true }).first().scrollIntoViewIfNeeded();
-  await page.mouse.wheel(0, 360);
-  await page.waitForTimeout(300);
+await shot("/demo?scenario=A", "08-judge-demo.png", async () => {
+  await page.getByTestId("play-demo").click();
+  // Mid-replay: the 1 CKB has reached the hold and the probes are reporting.
+  await page.waitForFunction(() => Number(document.querySelector('[data-testid="stage"]')?.dataset.index) >= 5, null, {
+    timeout: 20000,
+  });
+  await page.getByTestId("ctl-play").click();
+  await page.waitForTimeout(700);
 });
 await browser.close();

@@ -106,9 +106,11 @@ async function visit(contextName, viewport) {
 }
 
 await visit("desktop", { width: 1440, height: 900 });
+await visit("laptop", { width: 1366, height: 768 });
 await visit("mobile", { width: 390, height: 844 });
 
-// Recorded demo A-D buttons: click through, confirm no mutation calls and a recorded label.
+// Guided replay A-D: skip to each result, follow "Inspect evidence", confirm the stored state
+// and that no mutation request is made.
 {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await context.newPage();
@@ -117,25 +119,23 @@ await visit("mobile", { width: 390, height: 844 });
     if (!["GET", "HEAD", "OPTIONS"].includes(r.method())) mutations.push(`${r.method()} ${r.url()}`);
   });
   await page.goto(base + "/demo", { waitUntil: "networkidle" });
-  const titles = { A: "A · Qualifying breach", B: "B · Healthy service", C: "C · Conflicting evidence", D: "D · Replay & reconciliation" };
   const expected = { A: /SETTLED/, B: /CANCELLED/, C: /UNKNOWN/, D: /PAID/ };
   for (const s of ["A", "B", "C", "D"]) {
-    await page.getByRole("button", { name: titles[s] }).click();
-    await page.getByRole("button", { name: "Load recorded scenario" }).click();
-    await page.getByText("Sanitized artifact loaded (not a new payment)").waitFor({ timeout: 15000 });
-    const link = page.locator('a[href^="/app/commitments/"]').first();
+    await page.getByTestId(`scenario-card-${s}`).click();
+    await page.getByTestId("ctl-skip").click();
+    const link = page.getByTestId("outcome-panel").getByRole("link", { name: "Inspect evidence" });
     const href = await link.getAttribute("href");
     await link.click();
     await page.waitForURL("**" + href, { timeout: 15000 });
     await page.waitForFunction(
-      () => document.querySelector("main") && !/Loading commitment/i.test(document.querySelector("main").innerText),
+      () => document.querySelector("main") && !/Loading (commitment|evidence)/i.test(document.querySelector("main").innerText),
       null,
       { timeout: 20000 },
     );
     const body = await page.evaluate(() => document.querySelector("main").innerText);
     const ok = !!href && expected[s].test(body.replace(/\s+/g, " "));
-    if (!ok) problems.push(`demo ${s}: commitment page via ${href} missing expected state`);
-    report.push({ demo: s, commitmentPage: href, ok });
+    if (!ok) problems.push(`demo ${s}: evidence page via ${href} missing expected state`);
+    report.push({ demo: s, evidencePage: href, ok });
     if (shotDir && s === "A") await page.screenshot({ path: path.join(shotDir, "demo-scenario-A-commitment.png") });
     await page.goto(base + "/demo", { waitUntil: "networkidle" });
   }
