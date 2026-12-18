@@ -24,8 +24,8 @@ export default function LandingPage() {
           data-testid="recorded-banner"
           className="border-b border-[#ddd6fe] bg-[#f1edff] px-4 py-2 text-center text-xs text-[#3b2a8c]"
         >
-          <strong>Public recorded host.</strong> Everything here is sanitized historical evidence from the public CKB
-          testnet (Fiber v0.10.1). Nothing on this site can start a payment.
+          <strong>Recorded testnet replay.</strong> Real CKB testnet runs from 13 and 15 Dec 2026 (Fiber v0.10.1),
+          replayed read-only. This site cannot create, fund, settle or cancel a payment.
         </div>
       ) : null}
       <div className="psla-hero border-b border-border">
@@ -57,7 +57,7 @@ export default function LandingPage() {
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button href="/demo">
-                {recorded ? "Explore recorded demo" : "Explore live demo"}
+                Try interactive demo
                 <ArrowRight size={18} />
               </Button>
               <Button href="#how" variant="secondary">
@@ -190,12 +190,12 @@ export default function LandingPage() {
               <h3 className="mt-2 text-xl font-bold text-ink">See breach, healthy, conflict, and replay</h3>
               <p className="mt-2 text-sm text-muted">
                 {recorded
-                  ? "This public site replays recorded evidence only. Live testnet operations run on a private operator machine."
+                  ? "A 15-second guided replay of four recorded testnet runs, step by step from vendor to buyer."
                   : "Live testnet operations or recorded evidence — modes stay explicitly separated."}
               </p>
               <div className="mt-6">
                 <Button href="/demo">
-                  Open judge demo
+                  Try interactive demo
                   <ArrowRight size={18} />
                 </Button>
               </div>

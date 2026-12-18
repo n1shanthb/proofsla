@@ -25,7 +25,7 @@ const nav = [
   { href: "/app/commitments", label: "Commitments", icon: Layers },
   { href: "/app/verification", label: "Verification", icon: Scan },
   { href: "/app/settlements", label: "Settlements", icon: ArrowLeftRight },
-  { href: "/demo", label: "Judge demo", icon: Play },
+  { href: "/demo", label: "Guided demo", icon: Play },
   { href: "/app/settings", label: "Settings", icon: Settings },
 ];
 
@@ -156,9 +156,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               className="border-b border-[#ddd6fe] bg-[#f1edff] px-4 py-2 text-xs text-[#3b2a8c] md:px-8"
               data-testid="recorded-banner"
             >
-              <strong>Recorded evidence, read-only.</strong> Sanitized historical public CKB testnet records (Fiber
-              v0.10.1). No live Fiber connection; no payments can be started from this site. Vendor / Buyer is a demo
-              label, not a login.
+              <strong>Recorded testnet replay.</strong> Real CKB testnet runs from 13 and 15 Dec 2026 (Fiber v0.10.1),
+              replayed read-only. This site cannot create, fund, settle or cancel a payment. Vendor / Buyer are demo
+              labels, not logins.
             </div>
           ) : null}
           <div className="mx-auto max-w-[1500px] p-4 md:p-8">{children}</div>

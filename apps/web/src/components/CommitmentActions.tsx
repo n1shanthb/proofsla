@@ -47,8 +47,7 @@ export function CommitmentActions({
   if (isRecordedHostMode()) {
     return (
       <p className="rounded-lg border border-border bg-primary-soft/60 px-3 py-2 text-sm text-muted">
-        <strong className="text-ink">Recorded evidence, read-only.</strong> Funding, settlement and cancellation are
-        disabled on the public host. Nothing here sends a payment.
+        Lifecycle actions (fund, settle, cancel) run only in the controlled local environment.
       </p>
     );
   }

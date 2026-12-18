@@ -6,7 +6,9 @@ import { api, ApiError } from "@/lib/api";
 import type { Commitment, CommitmentCreate, FiberStatus } from "@/lib/types";
 import { isFundedCoverage } from "@/lib/types";
 import { vendorChannelSummary } from "@/lib/fiber";
-import { formatCkb } from "@/lib/utils";
+import { formatCkb, formatClock } from "@/lib/utils";
+import { isRecordedHostMode } from "@/lib/runtime";
+import { loadCapture, type CaptureScenario } from "@/lib/recorded-api";
 import { Button } from "@/components/ui/Button";
 import { Card, Eyebrow } from "@/components/ui/Card";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -55,6 +57,9 @@ export default function NewCommitmentPage() {
     decision_hours: "3",
   });
 
+  const recorded = isRecordedHostMode();
+  const [example, setExample] = useState<CaptureScenario | null>(null);
+
   const loadFiber = useCallback(async () => {
     try {
       setFiber(await api.fiberStatus());
@@ -66,6 +71,19 @@ export default function NewCommitmentPage() {
   useEffect(() => {
     void loadFiber();
   }, [loadFiber]);
+
+  useEffect(() => {
+    if (!recorded) return;
+    let cancelled = false;
+    loadCapture()
+      .then((cap) => {
+        if (!cancelled) setExample(cap.scenarios.A ?? null);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [recorded]);
 
   const channel = vendorChannelSummary(fiber);
   const rebateShannons = useMemo(() => Math.round(parseFloat(form.rebate_ckb || "0") * 1e8), [form.rebate_ckb]);
@@ -143,8 +161,13 @@ export default function NewCommitmentPage() {
   return (
     <div className="space-y-6">
       <PageHeader
+        eyebrow={recorded ? "Read-only walkthrough" : undefined}
         title="Create commitment"
-        description="Guided funding workflow — Open is not funded until Fiber reports Received."
+        description={
+          recorded
+            ? "The six steps a vendor follows. Nothing is submitted from this public site; the funding steps show what the recorded 15 Dec testnet run returned."
+            : "Guided funding workflow — Open is not funded until Fiber reports Received."
+        }
       />
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(280px,1fr)]">
@@ -165,6 +188,8 @@ export default function NewCommitmentPage() {
                 </Button>
                 {step < 3 ? (
                   <Button onClick={() => setStep(step + 1)}>Continue</Button>
+                ) : recorded ? (
+                  <Button onClick={() => setStep(4)}>Continue to funding (walkthrough)</Button>
                 ) : (
                   <Button disabled={busy} onClick={createDraft}>
                     {busy ? "Creating…" : "Create draft"}
@@ -172,6 +197,10 @@ export default function NewCommitmentPage() {
                 )}
               </div>
             </Card>
+          ) : null}
+
+          {recorded && step >= 4 ? (
+            <RecordedFundingStep step={step} example={example} onBack={() => setStep(step - 1)} onNext={() => setStep(5)} />
           ) : null}
 
           {step === 4 && commitment ? (
@@ -244,11 +273,11 @@ export default function NewCommitmentPage() {
                 <strong>availability-v1</strong>
               </div>
               <div>
-                <span>Local balance</span>
+                <span>{recorded ? "Local balance (13 Dec snapshot)" : "Local balance"}</span>
                 <strong>{formatCkb(channel.localBalance)}</strong>
               </div>
               <div>
-                <span>Offered TLC (held)</span>
+                <span>{recorded ? "Offered TLC (13 Dec snapshot)" : "Offered TLC (held)"}</span>
                 <strong>{formatCkb(channel.offeredTlc)}</strong>
               </div>
               <div>
@@ -269,6 +298,84 @@ export default function NewCommitmentPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+function RecordedFundingStep({
+  step,
+  example,
+  onBack,
+  onNext,
+}: {
+  step: number;
+  example: CaptureScenario | null;
+  onBack: () => void;
+  onNext: () => void;
+}) {
+  const ev = (kind: string) => example?.events.find((e) => e.kind === kind) ?? null;
+  const open = ev("invoice_open");
+  const sent = ev("send_payment_submitted");
+  const received = ev("funded_received");
+  const activated = ev("coverage_activated");
+  const hash = typeof open?.detail.payment_hash === "string" ? open.detail.payment_hash : null;
+
+  if (step === 4) {
+    return (
+      <Card>
+        <Eyebrow>Step 5 · walkthrough</Eyebrow>
+        <h2 className="mt-1 text-lg font-semibold text-ink">Fund the hold</h2>
+        <p className="mt-2 text-sm text-muted">
+          In a live deployment, this step creates a Fiber hold invoice on the buyer&apos;s node and the vendor&apos;s node
+          pays it. The invoice starts as <strong className="text-ink">Open</strong>, which is not funded. Here is what the
+          recorded run returned:
+        </p>
+        <ul className="mt-4 space-y-2 text-sm" data-testid="walkthrough-fund">
+          <WalkRow label="Hold invoice Open" at={open?.created_at} />
+          <WalkRow label="Vendor payment submitted" at={sent?.created_at} />
+        </ul>
+        {hash ? <p className="mt-3 break-all font-mono text-[11px] text-muted">Payment hash {hash}</p> : null}
+        <div className="mt-6 flex justify-between">
+          <Button variant="ghost" onClick={onBack}>
+            Back
+          </Button>
+          <Button onClick={onNext}>Next: confirm Received</Button>
+        </div>
+      </Card>
+    );
+  }
+  return (
+    <Card focus>
+      <Eyebrow>Step 6 · walkthrough</Eyebrow>
+      <h2 className="mt-1 text-lg font-semibold text-ink">Confirm Received</h2>
+      <p className="mt-2 text-sm text-muted">
+        Coverage counts as funded only once the receiving node reports <strong className="text-ink">Received</strong>.
+        In the recorded run:
+      </p>
+      <ul className="mt-4 space-y-2 text-sm" data-testid="walkthrough-received">
+        <WalkRow label="Receiver reported Received" at={received?.created_at} />
+        <WalkRow label="Coverage activated" at={activated?.created_at} />
+      </ul>
+      <div className="mt-6 flex flex-wrap gap-2">
+        <Button href="/demo?scenario=A">Watch the full run in the guided demo</Button>
+        {example ? (
+          <Button variant="secondary" href={`/app/commitments/${example.commitment.id}`}>
+            Open the recorded commitment
+          </Button>
+        ) : null}
+        <Button variant="ghost" onClick={onBack}>
+          Back
+        </Button>
+      </div>
+    </Card>
+  );
+}
+
+function WalkRow({ label, at }: { label: string; at: string | null | undefined }) {
+  return (
+    <li className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#f7f5ff] px-3 py-2">
+      <span className="font-semibold text-ink">{label}</span>
+      <span className="font-mono text-xs text-muted">{at ? formatClock(at) : "—"}</span>
+    </li>
   );
 }
 

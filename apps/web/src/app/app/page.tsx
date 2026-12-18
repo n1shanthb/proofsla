@@ -63,10 +63,15 @@ export default function OverviewPage() {
     const committed = list
       .filter((c) => ["FUNDED", "ACTIVE", "UNRESOLVED"].includes(c.commercial_status) || isFundedCoverage(c))
       .reduce((sum, c) => sum + c.rebate_amount_shannons, 0);
+    const paid = list.filter((c) => isPaidRebate(c));
     return {
       committed,
+      total: list.length,
       active: list.filter((c) => c.commercial_status === "ACTIVE" || isFundedCoverage(c)).length,
-      settled: list.filter((c) => isPaidRebate(c)).length,
+      settled: paid.length,
+      paidShannons: paid.reduce((sum, c) => sum + c.rebate_amount_shannons, 0),
+      cancelled: list.filter((c) => c.fiber_status === "CANCELLED" || c.commercial_status === "CANCELLED").length,
+      inconclusive: list.filter((c) => c.evidence_verdict === "UNKNOWN" && !isPaidRebate(c)).length,
       unresolved: list.filter((c) => c.commercial_status === "UNRESOLVED").length,
     };
   }, [commitments]);
@@ -98,42 +103,95 @@ export default function OverviewPage() {
         title="Workspace overview"
         description="Financially backed commitments, at a glance."
         actions={
-          <Button href="/app/commitments/new">
-            <Plus size={18} />
-            Create commitment
-          </Button>
+          recorded ? (
+            <>
+              <Button href="/demo">
+                <Play size={18} />
+                Start guided demo
+              </Button>
+              <Button href="/app/commitments/new" variant="secondary">
+                Creation walkthrough
+              </Button>
+            </>
+          ) : (
+            <Button href="/app/commitments/new">
+              <Plus size={18} />
+              Create commitment
+            </Button>
+          )
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <MetricCard
-          label="Channel local balance"
-          value={formatCkb(channel.localBalance)}
-          hint={
-            recorded
-              ? "Recorded snapshot, not a live balance"
-              : "Not all local balance is spendable while TLC holds are open"
-          }
-          icon={Coins}
-        />
-        <MetricCard
-          label="Committed capital"
-          value={formatCkb(stats.committed || channel.offeredTlc)}
-          hint={
-            recorded
-              ? "Holds recorded as Received; historical, not currently held"
-              : "Rebate capital in active holds / offered TLC"
-          }
-          icon={Activity}
-        />
-        <MetricCard label="Settlements" value={String(stats.settled)} hint="Fiber PAID + SETTLED" icon={CheckCircle2} />
-        <MetricCard label="Unresolved" value={String(stats.unresolved)} hint="Needs reconcile / evidence" icon={AlertCircle} />
-      </div>
+      {recorded ? (
+        <>
+          <Card className="overflow-hidden psla-hero !p-0">
+            <div className="flex flex-wrap items-center gap-6 px-6 py-5">
+              <div className="flex h-14 w-14 items-center justify-center rounded-2xl psla-gradient text-white">
+                <Play size={24} />
+              </div>
+              <div className="min-w-0 flex-1">
+                <Eyebrow>Guided demo · about 15 seconds</Eyebrow>
+                <h2 className="mt-1 text-lg font-semibold text-ink">
+                  Watch a 1 CKB rebate move from vendor to buyer on Fiber testnet
+                </h2>
+                <p className="text-sm text-muted">
+                  Step-by-step replay of four recorded runs: breach and payout, healthy cancellation, conflicting
+                  evidence, and duplicate-settlement protection.
+                </p>
+              </div>
+              <Button href="/demo">Start guided demo</Button>
+            </div>
+          </Card>
+          <div>
+            <h2 className="text-sm font-semibold text-ink">Historical totals</h2>
+            <p className="text-xs text-muted">
+              All {stats.total} recorded commitments from the 13 and 15 Dec 2026 testnet runs. These are totals over
+              past records, not balances held today.
+            </p>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <MetricCard label="Recorded commitments" value={String(stats.total)} hint="13 and 15 Dec testnet runs" icon={Activity} />
+            <MetricCard
+              label="Rebates paid (historical)"
+              value={formatCkb(stats.paidShannons)}
+              hint={`${stats.settled} receiver-confirmed Paid`}
+              icon={CheckCircle2}
+            />
+            <MetricCard label="Holds cancelled" value={String(stats.cancelled)} hint="Healthy evidence, no payout" icon={Coins} />
+            <MetricCard
+              label="Inconclusive, no payout"
+              value={String(stats.inconclusive)}
+              hint="Conflicting evidence never settles"
+              icon={AlertCircle}
+            />
+          </div>
+        </>
+      ) : null}
+
+      {recorded ? null : (
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <MetricCard
+            label="Channel local balance"
+            value={formatCkb(channel.localBalance)}
+            hint="Not all local balance is spendable while TLC holds are open"
+            icon={Coins}
+          />
+          <MetricCard
+            label="Committed capital"
+            value={formatCkb(stats.committed || channel.offeredTlc)}
+            hint="Rebate capital in active holds / offered TLC"
+            icon={Activity}
+          />
+          <MetricCard label="Settlements" value={String(stats.settled)} hint="Fiber PAID + SETTLED" icon={CheckCircle2} />
+          <MetricCard label="Unresolved" value={String(stats.unresolved)} hint="Needs reconcile / evidence" icon={AlertCircle} />
+        </div>
+      )}
 
       {error ? <p className="text-sm text-danger">{error}</p> : null}
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(280px,1fr)]">
         <div className="space-y-4">
+          {recorded ? null : (
           <Card>
             <Eyebrow>Next action</Eyebrow>
             {featured ? (
@@ -159,6 +217,7 @@ export default function OverviewPage() {
               />
             )}
           </Card>
+          )}
 
           <Card>
             <div className="flex items-center justify-between gap-3">
@@ -208,11 +267,14 @@ export default function OverviewPage() {
         <div className="space-y-4">
           <Card>
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold text-ink">
-                {recorded ? "Network status (recorded 13 Dec 2026)" : "Network status"}
-              </h2>
+              <h2 className="text-lg font-semibold text-ink">{recorded ? "Channel snapshot" : "Network status"}</h2>
               <span className="rounded-md bg-primary-soft px-2 py-0.5 text-xs font-semibold text-primary">Testnet</span>
             </div>
+            {recorded ? (
+              <p className="mt-1 text-xs text-muted" data-testid="channel-snapshot-note">
+                Single point-in-time node readback from 13 Dec 2026. Not live, and not related to the historical totals.
+              </p>
+            ) : null}
             <div className="mt-4 psla-detail-grid">
               <div>
                 <span>Local balance</span>
@@ -266,19 +328,21 @@ export default function OverviewPage() {
         </div>
       </div>
 
-      <Card className="overflow-hidden psla-hero !p-0">
-        <div className="flex flex-wrap items-center gap-6 px-6 py-5">
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-soft">
-            <Play className="text-primary" size={24} />
+      {recorded ? null : (
+        <Card className="overflow-hidden psla-hero !p-0">
+          <div className="flex flex-wrap items-center gap-6 px-6 py-5">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-soft">
+              <Play className="text-primary" size={24} />
+            </div>
+            <div className="min-w-0 flex-1">
+              <Eyebrow>Interactive demo</Eyebrow>
+              <h2 className="mt-1 text-lg font-semibold text-ink">Run breach, healthy, conflict, and replay</h2>
+              <p className="text-sm text-muted">Live Fiber testnet or recorded evidence — modes stay separate.</p>
+            </div>
+            <Button href="/demo">Open judge demo</Button>
           </div>
-          <div className="min-w-0 flex-1">
-            <Eyebrow>Interactive demo</Eyebrow>
-            <h2 className="mt-1 text-lg font-semibold text-ink">Run breach, healthy, conflict, and replay</h2>
-            <p className="text-sm text-muted">Live Fiber testnet or recorded evidence — modes stay separate.</p>
-          </div>
-          <Button href="/demo">Open judge demo</Button>
-        </div>
-      </Card>
+        </Card>
+      )}
     </div>
   );
 }
