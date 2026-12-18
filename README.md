@@ -59,7 +59,7 @@ Head of enterprise sales, sales engineering, or commercial operations at **indep
 
 ## 7. Market research
 
-Desk research on 15 providers' public SLA and compensation terms: five publish a tiered credit schedule I could read, one (OpenAI Scale Tier) publishes an SLA without public credit amounts, and the remainder state no uptime commitment in the public terms I reviewed. This shows friction in contract text. It does **not** show demand for ProofSLA.
+Desk research on 15 providers' public SLA and compensation terms: six publish a tiered credit schedule (five I read directly on the provider's page; Azure's tiers come from secondary sources), one (OpenAI Scale Tier) publishes an SLA without public credit amounts, and the remainder state no public uptime commitment or only quote one for a dedicated enterprise product. The graphic below says "five"; that is the first-hand count. This shows friction in contract text. It does **not** show demand for ProofSLA.
 
 ![Market research summary](docs/submission/01-market-research.png)
 
