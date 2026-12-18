@@ -25,33 +25,33 @@ Methods, params and units were checked against the [Fiber hold-invoice docs](htt
 
 ```mermaid
 flowchart LR
-  subgraph Vendor side
-    VN[Vendor Fiber node<br/>RPC :8227, own DB and key]
+  subgraph VS["Vendor side"]
+    VN["Vendor Fiber node<br/>RPC 8227, own DB and key"]
   end
-  subgraph Operator machine, private
-    API[ProofSLA API<br/>FastAPI + SQLite]
-    VER[Deterministic verifier<br/>availability-v1]
-    PS[(Preimage store<br/>secrets/, gitignored)]
-    PA[probe-a<br/>Ed25519 key A]
-    PB[probe-b<br/>Ed25519 key B]
-    EP[Controlled demo endpoint :8100]
+  subgraph OP["Operator machine (private)"]
+    API["ProofSLA API<br/>FastAPI + SQLite"]
+    VER["Deterministic verifier<br/>availability-v1"]
+    PS["Preimage store<br/>secrets dir, gitignored"]
+    PA["probe-a<br/>Ed25519 key A"]
+    PB["probe-b<br/>Ed25519 key B"]
+    EP["Controlled demo endpoint<br/>port 8100"]
   end
-  subgraph Buyer side
-    BN[Buyer Fiber node<br/>RPC :8237, own DB and key]
+  subgraph BS["Buyer side"]
+    BN["Buyer Fiber node<br/>RPC 8237, own DB and key"]
   end
-  WEB[Next.js web app]
+  WEB["Next.js web app"]
 
-  PA -- signed observations --> API
-  PB -- signed observations --> API
-  PA -. HTTP checks .-> EP
-  PB -. HTTP checks .-> EP
+  PA -->|"signed observations"| API
+  PB -->|"signed observations"| API
+  PA -.->|"HTTP checks"| EP
+  PB -.->|"HTTP checks"| EP
   API --> VER
   VER --- PS
-  API -- new_invoice, send_payment --> VN
-  VN -- hold payment over channel --> BN
-  API -- get_invoice: Received / Paid / Cancelled --> BN
-  VER -- BREACHED only: scoped release --> API
-  API -- settle_invoice --> BN
+  API -->|"new_invoice, send_payment"| VN
+  VN -->|"hold payment over channel"| BN
+  API -->|"get_invoice readback"| BN
+  VER -->|"BREACHED only: scoped release"| API
+  API -->|"settle_invoice"| BN
   WEB --> API
 ```
 
