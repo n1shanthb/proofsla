@@ -14,9 +14,27 @@ CKBoost technical-evidence reference. Everything here is on **public CKB testnet
 | Web type-check | pass (exit 0) | `cd apps/web && npx tsc --noEmit` |
 | Web lint | no warnings or errors | `cd apps/web && npx next lint` |
 | Production build, Next.js 15.5.31, recorded mode | builds | `npm run build` with `NEXT_PUBLIC_PROOFSLA_MODE=recorded` |
-| Public deployment, fresh browser context | **0 problems** across 19 routes × desktop (1440×900) and mobile (390×844), plus scenarios A–D | `scripts/demo/verify-public-deploy.mjs` |
+| Public deployment, fresh browser context | **0 problems** across 19 routes × 1440×900, 1366×768 and 390×844, plus guided-demo scenarios A–D | `scripts/demo/verify-public-deploy.mjs` |
+| Guided demo and workspace flows, production deployment | **267 checks passed, 0 problems** | `scripts/demo/verify-guided-demo.mjs` |
 
-The deployment check, run against `https://proofsla-chi.vercel.app`, asserts: no loopback or third-party requests, no non-GET requests, no failed assets or console errors, no Next.js dev overlay, no broken images, no horizontal overflow on mobile, the recorded-evidence banner present on every route, and each of A–D loading its recorded commitment with the expected status.
+The deployment check, run against `https://proofsla-chi.vercel.app`, asserts: no loopback or third-party requests, no non-GET requests, no failed assets or console errors, no Next.js dev overlay, no broken images, no horizontal overflow on mobile, the recorded-evidence banner present on every route, and each of A–D opening its recorded evidence page with the expected status.
+
+The guided-demo check runs at all three viewports. It covers:
+
+- the first screen (Play button, recorded disclosure, 1 CKB amount and four scenario cards visible, no disabled live card);
+- four full autoplays, each timed between 11 and 21 seconds, with the expected final step, outcome, commitment ID and actions;
+- every timeline timestamp matching a recorded event;
+- rapid scenario switching and reset during playback, with no stale state or timer;
+- restart, pause, next and skip-to-result controls;
+- deep links and refresh;
+- the buyer certificate's original times, plus "Replay viewed at";
+- signed evidence;
+- reconciliation offered only where a stored artifact exists;
+- explorer URLs with the output index stripped;
+- the read-only creation walkthrough;
+- no mutation requests, browser errors or Windows paths.
+
+It also confirms, by a read-only `get_transaction` call to public CKB testnet RPC, that both channel funding transactions are `committed`.
 
 What these do **not** show: unit tests and the deployment check do not exercise Fiber. Fiber evidence is in §2.
 

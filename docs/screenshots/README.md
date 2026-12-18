@@ -12,13 +12,13 @@ First screen: a funded service commitment, not a dashboard.
 
 ## 2. Vendor workspace
 
-Recorded snapshot of the vendor view. The balance is the 13 Dec Fiber status snapshot, not a live balance, and the page says so. The activity table lists the four recorded commitments from the 15 Dec judge-demo capture.
+Recorded vendor view. A "Start guided demo" call to action sits at the top. The historical totals count all eight recorded commitments (13 and 15 Dec runs); they are labelled as past records, not balances held today. The channel snapshot on the right is a separate single node readback from 13 Dec, not live.
 
 ![Vendor dashboard](02-vendor-dashboard.png)
 
 ## 3. Commitment creation
 
-The guided funding flow. On this public site the form is read-only because live mutations are disabled; "Open is not funded until Fiber reports Received."
+The six-step creation flow, labelled as a read-only walkthrough on this public site. Nothing is submitted; the two funding steps show the recorded 15 Dec times for invoice Open and receiver Received, then link to the guided demo.
 
 ![Commitment creation](03-commitment-creation.png)
 
@@ -30,7 +30,7 @@ Recorded scenario C (`judge-demo-C`): Fiber **Received**, commercial **ACTIVE**,
 
 ## 5. Buyer verification
 
-Buyer view of recorded scenario A (breach). Funding status is from the recorded Fiber readback.
+Buyer view of recorded scenario A (breach). Funding Received, evidence evaluation and receiver Paid show the original recorded times (UTC). Replaying the stored verdict adds a separate "Replay viewed at" line and leaves those times unchanged.
 
 ![Buyer verification](05-buyer-verification.png)
 
@@ -42,7 +42,7 @@ Recorded scenario A. Signed observations from two demo probes with their public 
 
 ## 7. Settlement receipt
 
-Recorded scenario A: receiver-confirmed **Paid**. This is a recorded receipt from the 15 Dec run. The site does not issue new payments.
+Recorded scenario A: receiver-confirmed **Paid**. This is a recorded receipt from the 15 Dec run. The site does not issue new payments. The channel funding link opens the transaction hash on the CKB testnet explorer, with the 4-byte output index split off (`output #0`). A reconciliation action appears only on receipts that have a stored reconciliation (scenario D).
 
 ![Settlement receipt](07-settlement-receipt.png)
 
@@ -51,3 +51,7 @@ Recorded scenario A: receiver-confirmed **Paid**. This is a recorded receipt fro
 Scenario A of the guided replay, paused mid-run: the 1 CKB hold is funded (`Received`) and the two demo probes' signed HTTP 503 observations are on screen. Every step, timestamp, hash and signature comes from the 15 Dec capture (commitment `4ec59686…`, the same record as images 5–7). The replay is labelled as recorded and is **not** a newly executed payment.
 
 ![Guided demo](08-judge-demo.png)
+
+## Before and after the 18 Dec UX pass
+
+[`ux-rescue/`](ux-rescue/) holds paired captures of the public site before (`before-*`) and after (`after-*`) the guided-demo redesign. They cover `/demo`, the overview, the verification list and the creation page at 1440×900, 1366×768 and 390×844, plus the replay mid-run and the scenario D outcome.
