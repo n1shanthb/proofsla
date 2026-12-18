@@ -102,3 +102,85 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+/* Guided replay motion. Transform/opacity only, so nothing reflows while it plays. */
+@keyframes psla-travel-x {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes psla-travel-y {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes psla-flow {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 28px 0;
+  }
+}
+
+@keyframes psla-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes psla-dot-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(113, 56, 232, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 5px rgba(113, 56, 232, 0);
+  }
+}
+
+.psla-token-x {
+  animation: psla-travel-x var(--psla-dur, 1200ms) cubic-bezier(0.45, 0, 0.2, 1) forwards;
+}
+
+.psla-token-y {
+  animation: psla-travel-y var(--psla-dur, 1200ms) cubic-bezier(0.45, 0, 0.2, 1) forwards;
+}
+
+.psla-flow {
+  background-image: repeating-linear-gradient(90deg, #9638e9 0 14px, #d9cdfb 14px 28px);
+  background-size: 28px 100%;
+  animation: psla-flow 0.9s linear infinite;
+}
+
+.psla-fade-up {
+  animation: psla-fade-up 0.45s ease-out both;
+}
+
+.psla-dot-pulse {
+  animation: psla-dot-pulse 1.4s ease-in-out infinite;
+}
+
+.psla-paused .psla-flow {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .psla-token-x,
+  .psla-token-y {
+    display: none;
+  }
+}
